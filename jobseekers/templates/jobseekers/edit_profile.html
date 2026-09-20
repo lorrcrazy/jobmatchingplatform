@@ -1,0 +1,40 @@
+<h1>Edit Profile Hub</h1>
+
+<form method="POST">
+    {% csrf_token %}
+    
+    <h2>Core Details</h2>
+    {{ form.as_p }}
+    
+    <hr>
+    
+    <h2>Work Experience</h2>
+    {{ exp_formset.management_form }}
+    {% for form in exp_formset %}
+        {{ form.id }}
+        {{ form.as_p }}
+    {% endfor %}
+    
+    <hr>
+    
+    <h2>Education</h2>
+    {{ edu_formset.management_form }}
+    {% for form in edu_formset %}
+        {{ form.id }}
+        {{ form.as_p }}
+    {% endfor %}
+    
+    <hr>
+    
+    <h2>Skills</h2>
+    {{ skill_formset.management_form }}
+    {% for form in skill_formset %}
+        {{ form.as_p }}
+    {% endfor %}
+    
+    <br><br>
+    <button type="submit">Save Entire Profile</button>
+</form>
+
+<br>
+<a href="/jobseekers/profile/{{ request.user.username }}/">Cancel and View Profile</a>

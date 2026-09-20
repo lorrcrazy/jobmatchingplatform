@@ -20,7 +20,7 @@ from django.views.generic import RedirectView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('recruiters', include('recruiters.urls')),
-    path('jobseekers', include('jobseekers.urls')),
+    path('recruiters/', include('recruiters.urls')),
+    path('jobseekers/', include('jobseekers.urls')),
     path('', RedirectView.as_view(url='/recruiters', permanent=False)),
 ]
