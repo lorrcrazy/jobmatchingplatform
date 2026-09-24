@@ -13,7 +13,7 @@ class Profile(models.Model):
         return f"{self.user.username}'s Profile"
 
 class WorkExperience(models.Model):
-    profile = models.ForeignKey(Profile, on_delete=models.CASCADE)
+    profile = models.ForeignKey(Profile, on_delete=models.CASCADE, related_name='experiences')
     company = models.CharField(max_length=250)
     title = models.CharField(max_length=250)
     start_date = models.DateField()
@@ -24,7 +24,7 @@ class WorkExperience(models.Model):
         return f"{self.title} at {self.company}"
 
 class Education(models.Model):
-    Profile = models.ForeignKey(Profile, on_delete=models.CASCADE)
+    profile = models.ForeignKey(Profile, on_delete=models.CASCADE, related_name='education')
     school = models.CharField(max_length=250)
     degree = models.CharField(max_length=250)
     field_of_study = models.CharField(max_length=250)
