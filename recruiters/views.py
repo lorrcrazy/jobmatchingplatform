@@ -31,7 +31,7 @@ def message(request):
         comment = request.POST.get("comment")
         sender = request.user
         for user in  users:
-            r =     User.objects.filter(username=user).first()
+            r = User.objects.filter(username=user).first()
             if r is not None:
                 message = Message()
                 message.sender = sender

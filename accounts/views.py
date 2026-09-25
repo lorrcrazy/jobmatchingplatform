@@ -39,7 +39,7 @@ def login(request):
             if (j is None):
                 return redirect('recruiters.index')
             if (r is None):
-                 return redirect('jobseekers.index')
+                 return redirect('jobseekers_index')
             return redirect('home.index')
 
 
@@ -58,12 +58,12 @@ def jobseeker_signup(request):
             template_data = {}
             template_data['title'] = 'Job Seeker | Signup'
             return render(request, 'accounts/jobseeker_signup.html', {'template_data' : template_data})
-        return redirect('jobseekers.index')
+        return redirect('jobseekers_index')
     if request.method == 'POST':
         jobseeker = Jobseeker()
         jobseeker.user = request.user
         jobseeker.save()
-        return redirect('jobseekers.index')
+        return redirect('jobseekers_index')
 
 
 @login_required
