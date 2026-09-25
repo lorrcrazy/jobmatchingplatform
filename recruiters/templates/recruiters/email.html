@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="p-5 mb-4 bg-white rounded-3">
+    <h1>Email to {{template_data.email}}</h1>
+    <form method="POST" action="{% url 'recruiters.send_email'%}">
+        {% csrf_token %}
+        <div class="p-5 mb-4 bg-body-tertiary rounded-3">
+            <h4>Message: </h4>
+            <textarea rows="20" name="comment" required class="form-control" id="comment"></textarea>
+        </div>
+        <input type="hidden" name="email" value="{{ template_data.email }}">
+        <button class="btn btn-success w-100" type="submit" value="Submit">Send email</button>
+    </form>
+</div>
+{% endblock content %}

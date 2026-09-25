@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h1>Profiles</h1>
+<hr /> 
+<p class="card-text">
+          <form method="GET">
+            <div class="row">
+              <div class="col-auto">
+                <div class="input-group col-auto">
+                  <div class="input-group-text">
+                    Search</div>
+                  <input type="text" class="form-control"
+                    name="search">
+                </div>
+              </div>
+              <div class="col-auto">
+                <button class="btn bg-dark text-white"
+                  type="submit">Search</button>
+              </div>
+            </div>
+          </form>
+</p>
+<ul>
+    {% for profile in profilelist %}
+    <li>
+        <div class="mb-2">
+            <span class="badge text-bg-light">{{profile.user.username}}</span> <a class="btn btn-outline-dark" href="{% url 'view_profile' profile.user.username %}">View Profile</a>
+        </div>
+      </li>
+      {% endfor %}
+</ul>
+{% endblock content %}
