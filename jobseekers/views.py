@@ -1,3 +1,4 @@
+import math
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.forms import inlineformset_factory
@@ -148,3 +149,32 @@ def add_skill(request):
     else:
         form = SkillForm()
     return render(request, 'jobseekers/add_item.html', {'form': form, 'title': 'Add Skill'})
+
+def calculate_distance(lat1, lon1, lat2, lon2):
+    R = 3958.8
+    d_lat = math.radians(lat2 - lat1)
+    d_lon = math.radians(lon2 - lon1)
+    a = (math.sin(d_lat / 2) ** 2 + math.cos(math.radians(lat1)) * math.cos(math.radians(lat2)) * math.sin(d_lon / 2) ** 2)
+    c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
+    return R * c
+
+@login_required
+def mapfilter_wdummy(request):
+    user_lat = 33.7743
+    user_lon = -84.3957
+    dummy_job_locs = [
+        {"title": "Software Engineer (Tech Square)", "lat": 33.7760, "lon": -84.3890},
+        {"title": "Machine Learning Engineer (Midtown)", "lat": 33.7840, "lon": -84.3850},
+        {"title": "Web Developer (Buckhead)", "lat": 33.8480, "lon": -84.3680},
+        {"title": "Data Scientist (Downtown)", "lat": 33.7550, "lon": -84.3900},
+    ]
+
+    max_dist = float(request.GET.get('distance', 0.5))
+    filtered_jobs = []
+    for job in dummy_job_locs:
+        distance = calculate_distance(user_lat, user_lon, job["lat"], job["lon"])
+        if distance <= max_dist:
+            job['distance'] = round(distance, 2)
+            filtered_jobs.append(job)
+
+    return render(request, 'jobseekers/map_filter.html', {'jobs': filtered_jobs, 'max_dist': max_dist, 'user_loc': "Price Gilbert Library"})

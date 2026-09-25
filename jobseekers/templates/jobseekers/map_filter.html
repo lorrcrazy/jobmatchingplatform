@@ -1,0 +1,29 @@
+<h1>Map Filter Demo</h1>
+<p><strong>Current Location:</strong> {{ user_location }}</p>
+
+<!-- Dropdown to select distance filter -->
+<form method="GET">
+    <label for="distance">Filter Radius:</label>
+    <select name="distance" id="distance" onchange="this.form.submit()">
+        <option value="0.5" {% if max_dist == 0.5 %}selected{% endif %}>Within 0.5 miles</option>
+        <option value="2.0" {% if max_dist == 2.0 %}selected{% endif %}>Within 2.0 miles</option>
+        <option value="5.0" {% if max_dist == 5.0 %}selected{% endif %}>Within 5.0 miles</option>
+        <option value="10.0" {% if max_dist == 10.0 %}selected{% endif %}>Within 10.0 miles</option>
+    </select>
+</form>
+
+<hr>
+
+<h3>Simulated Map Pin Data List:</h3>
+<ul>
+    {% for job in jobs %}
+        <li>
+            <strong>{{ job.title }}</strong><br>
+            Distance: {{ job.distance }} miles away<br>
+            Coordinates: ({{ job.lat }}, {{ job.lon }})
+        </li>
+        <br>
+    {% empty %}
+        <p>No jobs found within this distance.</p>
+    {% endfor %}
+</ul>
