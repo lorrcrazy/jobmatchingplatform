@@ -4,7 +4,7 @@ from .models import Profile, WorkExperience, Education, Skill
 class ProfileForm(forms.ModelForm):
     class Meta:
         model = Profile
-        fields = ['headline', 'website_link', 'github_link']
+        fields = ['headline', 'website_link', 'github_link', 'email']
 
 class ExperienceForm(forms.ModelForm):
     class Meta:

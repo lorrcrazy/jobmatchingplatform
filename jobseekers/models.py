@@ -8,6 +8,7 @@ class Profile(models.Model):
     headline = models.CharField(max_length=250, blank=True)
     website_link=models.URLField(blank=True, verbose_name="Portfolio Link")
     github_link=models.URLField(blank=True, verbose_name="GitHub Link")
+    email=models.EmailField(blank=True, verbose_name="Email")
 
     def __str__(self):
         return f"{self.user.username}'s Profile"

@@ -4,6 +4,7 @@ from django.forms import inlineformset_factory, widgets
 from .models import Profile, WorkExperience, Education, Skill
 from .forms import ProfileForm, ExperienceForm, EducationForm, SkillForm
 
+from accounts.models import Recruiter
 # Create your views here.
 def index(request):
     template_data = {}
@@ -38,7 +39,8 @@ def edit_profile(request):
 
 def view_profile(request, username):
     profile = get_object_or_404(Profile, user__username = username)
-    return render(request, 'jobseekers/view_profile.html', {'profile': profile})
+    isRecruiter = Recruiter.objects.filter(user=request.user).first() != None
+    return render(request, 'jobseekers/view_profile.html', {'profile': profile, 'isRecruiter' : isRecruiter})
 
 @login_required
 def add_experience(request):
@@ -81,3 +83,12 @@ def add_skill(request):
     else:
         form = SkillForm()
     return render(request, 'jobseekers/add_item.html', {'form': form, 'title': 'Add Skill'})
+
+@login_required
+def profiles(request):
+    search_term = request.GET.get('search')
+    if search_term:
+        p = Profile.objects.filter(name__icontains=search_term)
+    else:
+        p  = Profile.objects.all()
+    return render(request, 'jobseekers/profiles.html', {'profilelist': p, 'title': 'Profiles'})
