@@ -1,6 +1,72 @@
 {% extends 'base.html' %}
 {% block content %}
 
+<div class="p-5 mb-4 bg-white rounded-3">
+    <form method="POST" action="{% url 'recruiters.message'%}">
+        {% csrf_token %}
+        <div class="p-5 mb-4 bg-body-tertiary rounded-3">
+            <h4>To: </h4>
+            <div id="list" class="flex-wrap d-flex gap-2">
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <input id="input" type="text" placeholder="Name" class="form-control mb-2">
+                <button type="button" id="addBtn" class="btn btn-primary mb-2">Add</button>
+            </div>
+        </div>
+        <div class="p-5 mb-4 bg-body-tertiary rounded-3">
+            <h4>Message: </h4>
+            <textarea rows="20" name="comment" required class="form-control" id="comment"></textarea>
+        </div>
+        <input type="hidden" name="names" id="namesField">
+        <button class="btn btn-success w-100" type="submit" value="Submit">Send!</button>
+    </form>
+</div>
 
+{% if template_data.error %}
+        <div class="mb-4 alert alert-danger" role="alert">
+            {{ template_data.error }}
+        </div>
+    {% endif %}
+
+<script>
+recipients = [];
+
+namesField = document.getElementById("namesField");
+input = document.getElementById("input");
+addBtn = document.getElementById("addBtn");
+list = document.getElementById("list");
+
+addBtn.addEventListener("click", () => {
+    name = input.value.trim();
+    if (!name) return;
+
+    recipients.push(name);
+    add(name);
+    namesField.value = JSON.stringify(recipients);
+    input.value = "";
+});
+
+
+function add(name) {
+        const div = document.createElement("div");
+
+        div.innerHTML = `
+            <apan class="badge text-bg-secondary">
+                ${name}
+                <button type="button" class="btn-close" aria-label="Close"></button>
+            </span>
+        `;
+
+        closeBtn = div.querySelector(".btn-close");
+        closeBtn.addEventListener("click", () => {
+            const index = recipients.indexOf(name);
+            if (index !== -1) recipients.splice(index, 1);
+            div.remove();
+        });
+
+        list.appendChild(div);
+}
+
+</script>
 
 {% endblock content %}

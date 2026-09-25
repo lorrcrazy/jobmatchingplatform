@@ -22,5 +22,6 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('recruiters/', include('recruiters.urls')),
     path('jobseekers/', include('jobseekers.urls')),
-    path('', RedirectView.as_view(url='/recruiters', permanent=False)),
+    path('accounts/', include('accounts.urls')),
+    path('',  include('home.urls'))
 ]
