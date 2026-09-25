@@ -1,0 +1,186 @@
+.job-list-container {
+  width: 100%;
+  overflow-x: auto;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background-color: #ffffff;
+}
+
+.job-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.job-table th {
+  padding: 16px 24px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #8c9ba5;
+  text-transform: uppercase;
+  border-bottom: 1px solid #edf2f7;
+}
+
+.job-row {
+  border-bottom: 1px solid #f1f5f9;
+  transition: background-color 0.15s ease;
+}
+
+.job-row:hover {
+  background-color: #f8fafc;
+}
+
+.job-table td {
+  padding: 20px 24px;
+  vertical-align: middle;
+}
+
+.role-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.company-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-color: #e2e8f0;
+  color: #334155;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.role-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #1e293b;
+  line-height: 1.25;
+}
+
+.company-subtitle {
+  font-size: 0.875rem;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.primary-text {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.secondary-text {
+  font-size: 0.9rem;
+  color: #64748b;
+}
+
+.actions-cell {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.btn-remove {
+  background: transparent;
+  border: none;
+  color: #ef4444;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 6px 12px;
+  margin-right: 8px;
+  border-radius: 4px;
+  transition: background-color 0.15s;
+}
+
+.btn-remove:hover {
+  background-color: #fef2f2;
+}
+
+.btn-see-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-decoration: none;
+  color: #0f172a;
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 4px;
+  transition: color 0.15s;
+}
+
+.btn-see-more:hover {
+  color: #2563eb;
+}
+
+.arrow-icon {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+}
+
+.text-right {
+  text-align: right;
+}
+
+.salary {
+    color: #2e7d32;
+    font-weight: 600;
+}
+
+.company-icon {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #e0e0e0;
+}
+
+.company-logo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.card-container {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+    margin-bottom: 24px;
+}
+
+/* Header Banner */
+.card-header {
+    padding: 16px 24px;
+    border-bottom: 1px solid #e2e8f0;
+    background-color: #ffffff;
+}
+
+.card-header .section-title,
+div.card-header h2 {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+    font-size: 2rem !important; /* ~18px */
+    font-weight: 700 !important;
+    color: #1e293b !important; /* Charcoal/Dark Slate */
+    margin: 0 !important;
+    padding: 0 !important;
+    line-height: 1.4 !important;
+    text-transform: none; /* Prevents unwanted capitalization rules */
+}
+
+.card-body {
+    padding: 0;
+}
