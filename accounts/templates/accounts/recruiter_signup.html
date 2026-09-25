@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="p-5 mb-4 bg-white rounded-3">
+    <form method="POST" action="{% url 'accounts.recruiter_signup'%}">
+        {% csrf_token %}
+        <button class="btn btn-success w-100" type="submit" value="Submit">Get Started!</button>
+    </form>
+</div>
+
+{% endblock content %}
