@@ -12,6 +12,17 @@
     {% endif %}
 {% endif %}
 
+<p>Headline: {{ profile.headline|default:"No headline set" }}</p>
+<p>Portfolio: <a href="{{ profile.website_link }}" target="_blank">{{ profile.website_link }}</a></p>
+<p>GitHub: <a href="{{ profile.github_link }}" target="_blank">{{ profile.github_link }}</a></p>
+<p>Email: {{ profile.email}}
+    {% if isRecruiter %}
+        <form method="POST" action="{% url 'recruiters.email' %}">
+        {% csrf_token %}
+        <input type="hidden" name="email" value="{{ profile.email }}">
+        <button type="submit" class="btn btn-primary">Email</button>
+    {% endif %}
+</form></p>
 {% if can_view_profile %}
     {% if can_view_headline %}
     <p class="mb-2">

@@ -11,7 +11,7 @@ class ProfileForm(forms.ModelForm):
 
     class Meta:
         model = Profile
-        fields = ['headline', 'website_link', 'github_link']
+        fields = ['headline', 'website_link', 'github_link', 'email']
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

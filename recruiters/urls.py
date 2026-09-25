@@ -7,4 +7,7 @@ urlpatterns = [
     path('jobs/<int:job_id>/edit/', views.job_edit, name='recruiters.job_edit'),
     path('chat', views.chat, name='recruiters.chat'),
     path('message', views.message, name='recruiters.message'),
+    path('email', views.email, name='recruiters.email'),
+    path('send_email', views.send_email, name='recruiters.send_email'),
+]
 ]

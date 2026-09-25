@@ -8,6 +8,7 @@ class Profile(models.Model):
     headline = models.CharField(max_length=250, blank=True)
     website_link=models.URLField(blank=True, verbose_name="Portfolio Link")
     github_link=models.URLField(blank=True, verbose_name="GitHub Link")
+    email=models.EmailField(blank=True, verbose_name="Email")
     is_visible_to_recruiters = models.BooleanField(
         default=True,
         verbose_name="Let recruiters view my profile",
