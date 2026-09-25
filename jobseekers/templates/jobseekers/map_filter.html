@@ -1,29 +1,40 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
 <h1>Map Filter Demo</h1>
-<p><strong>Current Location:</strong> {{ user_location }}</p>
+<p>Current Location: {{ user_loc }}</p>
 
-<!-- Dropdown to select distance filter -->
-<form method="GET">
-    <label for="distance">Filter Radius:</label>
-    <select name="distance" id="distance" onchange="this.form.submit()">
-        <option value="0.5" {% if max_dist == 0.5 %}selected{% endif %}>Within 0.5 miles</option>
-        <option value="2.0" {% if max_dist == 2.0 %}selected{% endif %}>Within 2.0 miles</option>
-        <option value="5.0" {% if max_dist == 5.0 %}selected{% endif %}>Within 5.0 miles</option>
-        <option value="10.0" {% if max_dist == 10.0 %}selected{% endif %}>Within 10.0 miles</option>
+<form method="GET" class="row g-2 align-items-end mb-4">
+  <div class="col-md-4">
+    <label class="form-label" for="distance">Filter Radius</label>
+    <select id="distance" name="distance" class="form-select" onchange="this.form.submit()">
+      <option value="0.5" {% if max_dist == 0.5 %}selected{% endif %}>Within 0.5 miles</option>
+      <option value="2.0" {% if max_dist == 2.0 %}selected{% endif %}>Within 2.0 miles</option>
+      <option value="5.0" {% if max_dist == 5.0 %}selected{% endif %}>Within 5.0 miles</option>
+      <option value="10.0" {% if max_dist == 10.0 %}selected{% endif %}>Within 10.0 miles</option>
     </select>
+  </div>
 </form>
 
-<hr>
+<hr class="my-4">
 
-<h3>Simulated Map Pin Data List:</h3>
-<ul>
-    {% for job in jobs %}
-        <li>
-            <strong>{{ job.title }}</strong><br>
-            Distance: {{ job.distance }} miles away<br>
-            Coordinates: ({{ job.lat }}, {{ job.lon }})
-        </li>
-        <br>
-    {% empty %}
-        <p>No jobs found within this distance.</p>
-    {% endfor %}
-</ul>
+<h3>Dummy Data Map List</h3>
+
+{% for job in jobs %}
+<div class="card mb-3">
+  <div class="card-body">
+    <h5 class="card-title">{{ job.title }}</h5>
+    <p class="card-text mb-2">Distance: {{ job.distance }} miles away</p>
+    <p class="card-text"><small class="text-muted">Coordinates: ({{ job.lat }}, {{ job.lon }})</small></p>
+  </div>
+</div>
+{% empty %}
+<p>No jobs found within this distance.</p>
+{% endfor %}
+
+<div class="mt-4">
+  <a class="btn btn-outline-secondary" href="/jobseekers/">Go to the home page</a>
+</div>
+
+</div>
+{% endblock content %}
