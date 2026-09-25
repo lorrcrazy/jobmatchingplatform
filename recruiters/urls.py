@@ -10,4 +10,3 @@ urlpatterns = [
     path('email', views.email, name='recruiters.email'),
     path('send_email', views.send_email, name='recruiters.send_email'),
 ]
-]
