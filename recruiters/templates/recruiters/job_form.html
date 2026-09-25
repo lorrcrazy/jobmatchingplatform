@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card shadow-sm">
+        <div class="card-body p-4">
+          <h1 class="h2">{{ template_data.heading }}</h1>
+          <p class="text-muted">
+            Enter the role details below. New postings are submitted for administrator review.
+          </p>
+
+          <form method="POST" novalidate>
+            {% csrf_token %}
+
+            {% if template_data.form.non_field_errors %}
+              <div class="alert alert-danger">{{ template_data.form.non_field_errors }}</div>
+            {% endif %}
+
+            {% for field in template_data.form %}
+              {% if field.name == 'visa_sponsorship' %}
+                <div class="form-check mb-3">
+                  {{ field }}
+                  <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                  {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                </div>
+              {% else %}
+                <div class="mb-3">
+                  <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                  {{ field }}
+                  {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                  {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                </div>
+              {% endif %}
+            {% endfor %}
+
+            <div class="d-flex gap-2">
+              <button class="btn btn-primary" type="submit">{{ template_data.submit_label }}</button>
+              <a class="btn btn-outline-secondary" href="{% url 'recruiters.jobs' %}">Cancel</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock content %}

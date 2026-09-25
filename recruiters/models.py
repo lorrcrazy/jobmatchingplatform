@@ -1,6 +1,73 @@
 from django.db import models
 from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
+from accounts.models import Recruiter
 # Create your models here.
+
+
+class Job(models.Model):
+    class WorkMode(models.TextChoices):
+        ONSITE = 'ONSITE', 'On-site'
+        HYBRID = 'HYBRID', 'Hybrid'
+        REMOTE = 'REMOTE', 'Remote'
+
+    class Status(models.TextChoices):
+        PENDING = 'PENDING', 'Pending review'
+        APPROVED = 'APPROVED', 'Approved'
+        REMOVED = 'REMOVED', 'Removed'
+
+    recruiter = models.ForeignKey(
+        Recruiter,
+        on_delete=models.CASCADE,
+        related_name='jobs',
+    )
+    title = models.CharField(max_length=200)
+    description = models.TextField()
+    required_skills = models.TextField(blank=True)
+    location = models.CharField(max_length=255)
+    salary_min = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        null=True,
+        blank=True,
+    )
+    salary_max = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        null=True,
+        blank=True,
+    )
+    work_mode = models.CharField(
+        max_length=10,
+        choices=WorkMode.choices,
+        default=WorkMode.ONSITE,
+    )
+    visa_sponsorship = models.BooleanField(default=False)
+    status = models.CharField(
+        max_length=10,
+        choices=Status.choices,
+        default=Status.PENDING,
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-updated_at']
+
+    def clean(self):
+        super().clean()
+        if (
+            self.salary_min is not None
+            and self.salary_max is not None
+            and self.salary_max < self.salary_min
+        ):
+            raise ValidationError(
+                {'salary_max': 'Maximum salary must be greater than or equal to minimum salary.'}
+            )
+
+    def __str__(self):
+        return self.title
+
 
 class Message(models.Model):
     id = models.AutoField(primary_key=True)
@@ -11,4 +78,3 @@ class Message(models.Model):
 
     def __str__(self):
             return f"Message: {self.id}"
-    

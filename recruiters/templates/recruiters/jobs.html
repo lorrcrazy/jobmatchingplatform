@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags|default:'info' }}" role="alert">
+      {{ message }}
+    </div>
+  {% endfor %}
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="mb-1">My Job Postings</h1>
+      <p class="text-muted mb-0">Create and maintain the roles posted by your recruiter account.</p>
+    </div>
+    <a class="btn btn-primary" href="{% url 'recruiters.job_create' %}">Post a Job</a>
+  </div>
+
+  {% if template_data.jobs %}
+    <div class="row g-4">
+      {% for job in template_data.jobs %}
+        <div class="col-12">
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start gap-3">
+                <div>
+                  <h2 class="h4 mb-1">{{ job.title }}</h2>
+                  <p class="text-muted mb-2">
+                    {{ job.location }} · {{ job.get_work_mode_display }}
+                  </p>
+                </div>
+                <span class="badge text-bg-secondary">{{ job.get_status_display }}</span>
+              </div>
+
+              <p>{{ job.description|truncatewords:40 }}</p>
+
+              {% if job.salary_min or job.salary_max %}
+                <p class="mb-2">
+                  <strong>Salary:</strong>
+                  {% if job.salary_min %}${{ job.salary_min }}{% else %}Not specified{% endif %}
+                  –
+                  {% if job.salary_max %}${{ job.salary_max }}{% else %}Not specified{% endif %}
+                </p>
+              {% endif %}
+
+              <p class="small text-muted">Last updated {{ job.updated_at|date:'M j, Y, g:i a' }}</p>
+              <a class="btn btn-outline-primary" href="{% url 'recruiters.job_edit' job.id %}">
+                Edit Job
+              </a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="alert alert-info">
+      You have not posted any jobs yet. Select <strong>Post a Job</strong> to create your first listing.
+    </div>
+  {% endif %}
+</div>
+{% endblock content %}
