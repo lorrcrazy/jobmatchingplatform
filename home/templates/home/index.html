@@ -3,11 +3,15 @@
 <h1>Welcome to jobmatchingplatform!</h1>
 <div>
     <div class="p-3 mt-4">
-        <a class="btn btn-outline-primary" href="/accounts/signup">Sign Up</a>
-        <a class="btn btn-outline-primary" href="/accounts/login">Log in</a>
+        {% if user.is_authenticated %}
+        <p>Signed in as {{ user.username }}</p>
+        <a class="btn btn-outline-primary" href="{% url 'jobseekers_index' %}">Job Seekers</a>
+        <a class="btn btn-outline-primary" href="{% url 'recruiters.index' %}">Recruiters</a>
+        <a class="btn btn-outline-secondary" href="{% url 'accounts.logout' %}">Log out</a>
+        {% else %}
+        <a class="btn btn-outline-primary" href="{% url 'accounts.signup' %}">Sign Up</a>
+        <a class="btn btn-outline-primary" href="{% url 'accounts.login' %}">Log in</a>
+        {% endif %}
     </div>
 </div>
 {% endblock content %}
-
-
-

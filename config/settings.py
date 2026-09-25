@@ -137,3 +137,4 @@ EMAIL_USE_SSL = False
 EMAIL_HOST_USER = 'trovejobsandrecruiting@gmail.com' 
 EMAIL_HOST_PASSWORD = 'lalfwpvahpzsdfnu'
 DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+LOGIN_URL = 'accounts.login'
