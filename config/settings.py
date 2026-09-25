@@ -39,8 +39,10 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'recruiters',
     'jobseekers',
+    'cart',
     'accounts',
     'home',
+    'django.contrib.humanize',
 ]
 
 MIDDLEWARE = [
@@ -126,6 +128,9 @@ STATIC_URL = 'static/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+MEDIA_URL = '/media/'
+
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 #email user story 15
 
