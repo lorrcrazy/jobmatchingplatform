@@ -3,6 +3,9 @@
 
 <h1>Welcome, recruiters!</h1>
 </br> 
+{% if user.is_staff %}
+<a class="btn btn-warning" href="{% url 'recruiters.job_moderation' %}">Moderate Job Postings</a>
+{% endif %}
 <a class="btn btn-primary" href="{% url 'recruiters.jobs' %}">Manage Job Postings</a>
 <a class="btn btn-outline-primary" href="message">Send message to multiple candidates</a>
 <a class="btn btn-outline-primary" href="{% url 'home.chat' user.username %}">Direct Messages</a>

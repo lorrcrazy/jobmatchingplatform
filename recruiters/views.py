@@ -1,4 +1,5 @@
 from django.shortcuts import get_object_or_404, render, redirect
+from django.http import HttpResponseForbidden
 import json
 from .forms import JobForm
 from .models import Job, Message, User
@@ -6,6 +7,7 @@ from accounts.models import Recruiter
 from django.utils import timezone
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.views.decorators.http import require_POST
 
 def index(request):
     template_data = {}
@@ -88,6 +90,60 @@ def job_edit(request, job_id):
         'job': job,
     }
     return render(request, 'recruiters/job_form.html', {'template_data': template_data})
+
+
+def _staff_forbidden(request):
+    if not request.user.is_staff:
+        return HttpResponseForbidden('Only administrators can moderate job postings.')
+    return None
+
+
+# User Story 22 - Administrators can review all job postings.
+@login_required
+def job_moderation(request):
+    forbidden_response = _staff_forbidden(request)
+    if forbidden_response:
+        return forbidden_response
+
+    template_data = {
+        'title': 'Job Posting Moderation',
+        'jobs': Job.objects.select_related('recruiter__user').all(),
+    }
+    return render(
+        request,
+        'recruiters/job_moderation.html',
+        {'template_data': template_data},
+    )
+
+
+# User Story 22 - Administrators can approve a pending or removed posting.
+@login_required
+@require_POST
+def job_approve(request, job_id):
+    forbidden_response = _staff_forbidden(request)
+    if forbidden_response:
+        return forbidden_response
+
+    job = get_object_or_404(Job, id=job_id)
+    job.status = Job.Status.APPROVED
+    job.save(update_fields=['status', 'updated_at'])
+    messages.success(request, f'"{job.title}" was approved.')
+    return redirect('recruiters.job_moderation')
+
+
+# User Story 22 - Administrators can remove an inappropriate posting.
+@login_required
+@require_POST
+def job_remove(request, job_id):
+    forbidden_response = _staff_forbidden(request)
+    if forbidden_response:
+        return forbidden_response
+
+    job = get_object_or_404(Job, id=job_id)
+    job.status = Job.Status.REMOVED
+    job.save(update_fields=['status', 'updated_at'])
+    messages.success(request, f'"{job.title}" was removed.')
+    return redirect('recruiters.job_moderation')
 
 #User Story 14 - Allows recruiter to dm user
 def chat(request):
