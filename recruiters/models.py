@@ -78,3 +78,17 @@ class Message(models.Model):
 
     def __str__(self):
             return f"Message: {self.id}"
+
+class Report(models.Model):
+    id = models.AutoField(primary_key=True)
+    date = models.DateTimeField(auto_now_add=True)
+    job_post = models.ForeignKey(Job,
+        on_delete=models.CASCADE,null=True,blank=True)
+    comment = models.CharField(max_length=255)
+    reporter = models.ForeignKey(User, related_name='reporter_user',
+        on_delete=models.CASCADE)
+    accused_user = models.ForeignKey(User, related_name='user_accused',
+            on_delete=models.CASCADE)
+    def __str__(self):
+        return str(self.id) + ' - ' + self.accused_user.get_full_name()
+
