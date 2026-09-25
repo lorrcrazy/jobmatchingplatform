@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags|default:'info' }}" role="alert">
+      {{ message }}
+    </div>
+  {% endfor %}
+
+  <div class="mb-4">
+    <h1 class="mb-1">Job Posting Moderation</h1>
+    <p class="text-muted mb-0">
+      Review recruiter submissions and approve or remove each posting.
+    </p>
+  </div>
+
+  {% if template_data.jobs %}
+    <div class="table-responsive">
+      <table class="table table-striped align-middle">
+        <thead>
+          <tr>
+            <th scope="col">Job</th>
+            <th scope="col">Recruiter</th>
+            <th scope="col">Location</th>
+            <th scope="col">Status</th>
+            <th scope="col">Last Updated</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for job in template_data.jobs %}
+            <tr>
+              <td>
+                <strong>{{ job.title }}</strong>
+                <div class="small text-muted">{{ job.description|truncatewords:18 }}</div>
+              </td>
+              <td>{{ job.recruiter.user.username }}</td>
+              <td>{{ job.location }}</td>
+              <td>
+                {% if job.status == 'APPROVED' %}
+                  <span class="badge text-bg-success">Approved</span>
+                {% elif job.status == 'REMOVED' %}
+                  <span class="badge text-bg-danger">Removed</span>
+                {% else %}
+                  <span class="badge text-bg-warning">Pending review</span>
+                {% endif %}
+              </td>
+              <td>{{ job.updated_at|date:'M j, Y, g:i a' }}</td>
+              <td>
+                <div class="d-flex gap-2">
+                  {% if job.status != 'APPROVED' %}
+                    <form method="POST" action="{% url 'recruiters.job_approve' job.id %}">
+                      {% csrf_token %}
+                      <button class="btn btn-sm btn-success" type="submit">Approve</button>
+                    </form>
+                  {% endif %}
+                  {% if job.status != 'REMOVED' %}
+                    <form method="POST" action="{% url 'recruiters.job_remove' job.id %}">
+                      {% csrf_token %}
+                      <button class="btn btn-sm btn-danger" type="submit">Remove</button>
+                    </form>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="alert alert-info">There are no job postings to review.</div>
+  {% endif %}
+</div>
+{% endblock content %}
