@@ -1,8 +1,91 @@
 {% extends 'base.html' %}
 {% block content %}
-
+<div class="container py-4">
 <h1>Welcome, job seekers!</h1>
 
+{% if user.is_authenticated %}
+<p>Signed in as {{ user.username }}</p>
+<a class="btn btn-primary" href="{% url 'edit_profile' %}">Edit Profile</a>
+<a class="btn btn-outline-primary" href="{% url 'view_profile' user.username %}">View Profile</a>
 <a class="btn btn-outline-primary" href="{% url 'home.chat' user.username %}">Direct Messages</a>
+<a class="btn btn-outline-secondary" href="{% url 'accounts.logout' %}">Log out</a>
 
+<hr class="my-4">
+
+<h2>My Applications</h2>
+<p>Track where you stand: Applied → Review → Interview → Offer → Closed</p>
+
+<form method="post" class="row g-2 align-items-end mb-4">
+  {% csrf_token %}
+  <div class="col-md-4">
+    <label class="form-label" for="{{ form.company.id_for_label }}">Company</label>
+    {{ form.company }}
+  </div>
+  <div class="col-md-4">
+    <label class="form-label" for="{{ form.job_title.id_for_label }}">Job title</label>
+    {{ form.job_title }}
+  </div>
+  <div class="col-md-4">
+    <button type="submit" class="btn btn-dark">Add application</button>
+  </div>
+</form>
+
+{% for app in applications %}
+<div class="card mb-3">
+  <div class="card-body">
+    <h5 class="card-title">{{ app.job_title }} at {{ app.company }}</h5>
+    <p class="card-text mb-2">
+      {% for value, label in status_choices %}
+        <span class="badge {% if app.status == value %}text-bg-primary{% else %}text-bg-light text-muted border{% endif %}">{{ label }}</span>
+        {% if not forloop.last %}<span class="mx-1">→</span>{% endif %}
+      {% endfor %}
+    </p>
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+    <form method="post" action="{% url 'update_application_status' app.id %}" class="d-flex gap-2 align-items-center">
+      {% csrf_token %}
+      <label class="form-label mb-0" for="status-{{ app.id }}">Update status</label>
+      <select id="status-{{ app.id }}" name="status" class="form-select w-auto">
+        {% for value, label in status_choices %}
+        <option value="{{ value }}" {% if app.status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-outline-dark btn-sm">Save</button>
+    </form>
+    <form method="post" action="{% url 'archive_application' app.id %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-outline-secondary btn-sm">Archive</button>
+    </form>
+    </div>
+  </div>
+</div>
+{% empty %}
+<p>You have not added any applications yet.</p>
+{% endfor %}
+
+{% if archived_applications %}
+<h2 class="h5 mt-5 text-muted">Archived applications</h2>
+<p class="text-muted">These are hidden from your active list. You can restore them anytime.</p>
+{% for app in archived_applications %}
+<div class="card mb-3 bg-light">
+  <div class="card-body">
+    <h5 class="card-title">{{ app.job_title }} at {{ app.company }}</h5>
+    <p class="card-text mb-2">
+      {% for value, label in status_choices %}
+        <span class="badge {% if app.status == value %}text-bg-secondary{% else %}text-bg-light text-muted border{% endif %}">{{ label }}</span>
+        {% if not forloop.last %}<span class="mx-1">→</span>{% endif %}
+      {% endfor %}
+    </p>
+    <form method="post" action="{% url 'unarchive_application' app.id %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-outline-dark btn-sm">Restore</button>
+    </form>
+  </div>
+</div>
+{% endfor %}
+{% endif %}
+
+{% else %}
+<p><a href="{% url 'home.index' %}">Go to the home page</a> to sign in or create an account.</p>
+{% endif %}
+</div>
 {% endblock content %}

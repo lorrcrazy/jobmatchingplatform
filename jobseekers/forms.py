@@ -1,10 +1,40 @@
 from django import forms
-from .models import Profile, WorkExperience, Education, Skill
+from .models import Profile, WorkExperience, Education, Skill, Application
 
 class ProfileForm(forms.ModelForm):
+    hide_profile_from_recruiters = forms.BooleanField(required=False, label="Hide my entire profile from recruiters")
+    hide_headline_from_recruiters = forms.BooleanField(required=False, label="Hide headline from recruiters")
+    hide_links_from_recruiters = forms.BooleanField(required=False, label="Hide portfolio and GitHub from recruiters")
+    hide_experience_from_recruiters = forms.BooleanField(required=False, label="Hide work history from recruiters")
+    hide_education_from_recruiters = forms.BooleanField(required=False, label="Hide education from recruiters")
+    hide_skills_from_recruiters = forms.BooleanField(required=False, label="Hide skills from recruiters")
+
     class Meta:
         model = Profile
         fields = ['headline', 'website_link', 'github_link']
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        profile = self.instance
+        if profile and profile.pk:
+            self.fields['hide_profile_from_recruiters'].initial = not profile.is_visible_to_recruiters
+            self.fields['hide_headline_from_recruiters'].initial = not profile.show_headline_to_recruiters
+            self.fields['hide_links_from_recruiters'].initial = not profile.show_links_to_recruiters
+            self.fields['hide_experience_from_recruiters'].initial = not profile.show_experience_to_recruiters
+            self.fields['hide_education_from_recruiters'].initial = not profile.show_education_to_recruiters
+            self.fields['hide_skills_from_recruiters'].initial = not profile.show_skills_to_recruiters
+
+    def save(self, commit=True):
+        profile = super().save(commit=False)
+        profile.is_visible_to_recruiters = not self.cleaned_data.get('hide_profile_from_recruiters')
+        profile.show_headline_to_recruiters = not self.cleaned_data.get('hide_headline_from_recruiters')
+        profile.show_links_to_recruiters = not self.cleaned_data.get('hide_links_from_recruiters')
+        profile.show_experience_to_recruiters = not self.cleaned_data.get('hide_experience_from_recruiters')
+        profile.show_education_to_recruiters = not self.cleaned_data.get('hide_education_from_recruiters')
+        profile.show_skills_to_recruiters = not self.cleaned_data.get('hide_skills_from_recruiters')
+        if commit:
+            profile.save()
+        return profile
 
 class ExperienceForm(forms.ModelForm):
     class Meta:
@@ -15,12 +45,49 @@ class ExperienceForm(forms.ModelForm):
             'end_date': forms.DateInput(attrs={'type': 'date'}),
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.required = False
+
+    def clean(self):
+        cleaned = super().clean()
+        filled = any(cleaned.get(name) for name in ['company', 'title', 'start_date', 'end_date', 'description'])
+        if filled and not cleaned.get('company'):
+            self.add_error('company', 'This field is required.')
+        return cleaned
+
 class EducationForm(forms.ModelForm):
     class Meta:
         model = Education
         fields = ['school', 'degree', 'field_of_study', 'start_year', 'end_year']
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.required = False
+
+    def clean(self):
+        cleaned = super().clean()
+        filled = any(cleaned.get(name) not in (None, '') for name in ['school', 'degree', 'field_of_study', 'start_year', 'end_year'])
+        if filled and not cleaned.get('school'):
+            self.add_error('school', 'This field is required.')
+        return cleaned
+
 class SkillForm(forms.ModelForm):
     class Meta:
         model = Skill
         fields = ['name']
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['name'].required = False
+
+class ApplicationForm(forms.ModelForm):
+    class Meta:
+        model = Application
+        fields = ['company', 'job_title']
+        widgets = {
+            'company': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Company'}),
+            'job_title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Job title'}),
+        }

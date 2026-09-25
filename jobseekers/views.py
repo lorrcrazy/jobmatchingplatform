@@ -1,32 +1,82 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
-from django.forms import inlineformset_factory, widgets
-from .models import Profile, WorkExperience, Education, Skill
-from .forms import ProfileForm, ExperienceForm, EducationForm, SkillForm
+from django.forms import inlineformset_factory
+from .models import Profile, WorkExperience, Education, Skill, Application
+from .forms import ProfileForm, ExperienceForm, EducationForm, SkillForm, ApplicationForm
 
 # Create your views here.
 def index(request):
     template_data = {}
     template_data['title'] = 'Job Seekers'
-    return render(request, 'jobseekers/index.html', template_data)
+    form = None
+    applications = []
+    archived_applications = []
+    if request.user.is_authenticated:
+        if request.method == 'POST':
+            form = ApplicationForm(request.POST)
+            if form.is_valid():
+                application = form.save(commit=False)
+                application.user = request.user
+                application.save()
+                return redirect('jobseekers_index')
+        else:
+            form = ApplicationForm()
+        applications = request.user.applications.filter(archived=False)
+        archived_applications = request.user.applications.filter(archived=True)
+    return render(request, 'jobseekers/index.html', {
+        'template_data': template_data,
+        'form': form,
+        'applications': applications,
+        'archived_applications': archived_applications,
+        'status_choices': Application.STATUS_CHOICES,
+    })
+
+@login_required
+def update_application_status(request, application_id):
+    application = get_object_or_404(Application, id=application_id, user=request.user)
+    if request.method == 'POST':
+        status = request.POST.get('status')
+        if status in dict(Application.STATUS_CHOICES):
+            application.status = status
+            application.save()
+    return redirect('jobseekers_index')
+
+@login_required
+def archive_application(request, application_id):
+    application = get_object_or_404(Application, id=application_id, user=request.user)
+    if request.method == 'POST':
+        application.archived = True
+        application.save()
+    return redirect('jobseekers_index')
+
+@login_required
+def unarchive_application(request, application_id):
+    application = get_object_or_404(Application, id=application_id, user=request.user)
+    if request.method == 'POST':
+        application.archived = False
+        application.save()
+    return redirect('jobseekers_index')
 
 @login_required
 def edit_profile(request):
     profile, created = Profile.objects.get_or_create(user=request.user)
-    ExperienceFormSet = inlineformset_factory(Profile, WorkExperience, fields=['company', 'title', 'start_date', 'end_date', 'description'], widgets={'start_date': widgets.DateInput(attrs={'type': 'date'}),'end_date': widgets.DateInput(attrs={'type': 'date'})}, extra=1, can_delete=True)
-    EducationFormSet = inlineformset_factory(Profile, Education, fields=['school', 'degree', 'field_of_study', 'start_year', 'end_year'], extra=1, can_delete=True)
-    SkillFormSet = inlineformset_factory(Profile, Skill, fields=['name'], extra=2, can_delete=True)
+    ExperienceFormSet = inlineformset_factory(Profile, WorkExperience, form=ExperienceForm, extra=1, can_delete=True)
+    EducationFormSet = inlineformset_factory(Profile, Education, form=EducationForm, extra=1, can_delete=True)
+    SkillFormSet = inlineformset_factory(Profile, Skill, form=SkillForm, extra=2, can_delete=True)
     if request.method == 'POST':
         form = ProfileForm(request.POST, instance=profile)
         exp_formset = ExperienceFormSet(request.POST, instance=profile)
         edu_formset = EducationFormSet(request.POST, instance=profile)
         skill_formset = SkillFormSet(request.POST, instance=profile)
-        if form.is_valid() and exp_formset.is_valid() and edu_formset.is_valid() and skill_formset.is_valid():
+        if form.is_valid():
             form.save()
+        if exp_formset.is_valid():
             exp_formset.save()
+        if edu_formset.is_valid():
             edu_formset.save()
+        if skill_formset.is_valid():
             skill_formset.save()
-            return redirect('/jobseekers/profile/' + request.user.username + '/')
+        return redirect('view_profile', username=request.user.username)
 
     else:
         form = ProfileForm(instance=profile)
@@ -34,11 +84,28 @@ def edit_profile(request):
         edu_formset = EducationFormSet(instance=profile)
         skill_formset = SkillFormSet(instance=profile)
 
-    return render(request, 'jobseekers/edit_profile.html', {'form': form, 'exp_formset': exp_formset, 'edu_formset': edu_formset, 'skill_formset': skill_formset})
+    return render(request, 'jobseekers/edit_profile.html', {
+        'form': form,
+        'exp_formset': exp_formset,
+        'edu_formset': edu_formset,
+        'skill_formset': skill_formset,
+        'template_data': {'title': 'Edit Profile'},
+    })
 
 def view_profile(request, username):
     profile = get_object_or_404(Profile, user__username = username)
-    return render(request, 'jobseekers/view_profile.html', {'profile': profile})
+    is_owner = profile.is_owner(request.user)
+    return render(request, 'jobseekers/view_profile.html', {
+        'profile': profile,
+        'is_owner': is_owner,
+        'can_view_profile': is_owner or profile.recruiter_can_view_profile(),
+        'can_view_headline': is_owner or profile.recruiter_can_view('headline'),
+        'can_view_links': is_owner or profile.recruiter_can_view('links'),
+        'can_view_experience': is_owner or profile.recruiter_can_view('experience'),
+        'can_view_education': is_owner or profile.recruiter_can_view('education'),
+        'can_view_skills': is_owner or profile.recruiter_can_view('skills'),
+        'template_data': {'title': profile.user.username + "'s Profile"},
+    })
 
 @login_required
 def add_experience(request):
