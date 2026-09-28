@@ -2,9 +2,15 @@
 {% block content %}
 <div>
     <h2>Before you get started...</h2>
-    <div class="p-3 mt-4">
-        <a class="btn btn-outline-primary" href="jobseeker_signup">Looking for a Job?</a>
-        <a class="btn btn-outline-danger" href="recruiter_signup">Hiring?</a>
+    <div class="d-flex gap-3 w-100 p-3 mt-4">
+        <form action="{% url 'accounts.jobseeker_signup' %}" method="post">
+            {% csrf_token %}
+            <button class="btn btn-lg btn-outline-primary" type="submit">Looking for a Job?</button>
+        </form>
+        <form action="{% url 'accounts.recruiter_signup' %}" method="post">
+            {% csrf_token %}
+            <button class="btn btn-lg btn-outline-primary" type="submit">Hiring?</button>
+        </form>
     </div>
 </div>
 {% endblock content %}
