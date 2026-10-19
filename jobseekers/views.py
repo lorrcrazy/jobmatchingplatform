@@ -95,13 +95,16 @@ def edit_profile(request):
     })
 
 def view_profile(request, username):
-    profile = get_object_or_404(Profile, user__username = username)
-    isRecruiter = Recruiter.objects.filter(user=request.user).first() != None
-    return render(request, 'jobseekers/view_profile.html', {'profile': profile, 'isRecruiter' : isRecruiter})
+    profile = get_object_or_404(Profile, user__username=username)
     is_owner = profile.is_owner(request.user)
+    is_recruiter = (
+        request.user.is_authenticated
+        and Recruiter.objects.filter(user=request.user).exists()
+    )
     return render(request, 'jobseekers/view_profile.html', {
         'profile': profile,
         'is_owner': is_owner,
+        'isRecruiter': is_recruiter,
         'can_view_profile': is_owner or profile.recruiter_can_view_profile(),
         'can_view_headline': is_owner or profile.recruiter_can_view('headline'),
         'can_view_links': is_owner or profile.recruiter_can_view('links'),
