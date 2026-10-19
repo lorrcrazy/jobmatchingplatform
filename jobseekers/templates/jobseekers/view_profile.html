@@ -22,6 +22,8 @@
     </p>
     {% endif %}
 
+    <p class="mb-2"><strong>Location:</strong> {{ profile.location|default:"Not set" }}</p>
+
     {% if can_view_links %}
     <p class="mb-2">
         <strong>Portfolio:</strong>

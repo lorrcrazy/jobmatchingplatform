@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4" style="max-width: 760px;">
+  <p><a href="{% url 'recruiters.index' %}">← Back to dashboard</a></p>
+  <h1 class="mb-1">Candidate Recommendations</h1>
+  <p class="text-muted">Candidates are suggested when their visible skills or work history overlap a posting’s required skills. A shared location is noted when it matches.</p>
+
+  {% for group in groups %}
+  <div class="card mb-4">
+    <div class="card-body">
+      <h2 class="h5 mb-1">{{ group.job.title }}</h2>
+      <p class="text-muted mb-2">{{ group.job.location }} · {{ group.job.get_status_display }}</p>
+      {% if group.required_skills %}
+      <p><strong>Required skills:</strong> {{ group.required_skills|join:", " }}</p>
+      {% if group.candidates %}
+        {% for candidate in group.candidates %}
+        <div class="border rounded p-3 mb-2">
+          <h3 class="h6 mb-1">{{ candidate.profile.user.username }}</h3>
+          {% if candidate.headline %}<p class="mb-1">{{ candidate.headline }}</p>{% endif %}
+          {% if candidate.matched_skills %}
+          <p class="mb-1"><strong>Skills:</strong> {{ candidate.matched_skills|join:", " }}</p>
+          {% endif %}
+          {% if candidate.matched_projects %}
+          <p class="mb-1"><strong>Projects:</strong>
+            {% for project in candidate.matched_projects %}
+              {{ project.title|default:project.company }}{% if project.company and project.title %} at {{ project.company }}{% endif %}{% if not forloop.last %}, {% endif %}
+            {% endfor %}
+          </p>
+          {% endif %}
+          {% if candidate.location_match %}
+          <p class="mb-2"><strong>Location:</strong> {{ candidate.profile.location }}</p>
+          {% endif %}
+          <a class="btn btn-outline-primary btn-sm" href="{% url 'view_profile' candidate.profile.user.username %}">View Profile</a>
+        </div>
+        {% endfor %}
+      {% else %}
+      <p class="mb-0">No visible candidates match this posting yet.</p>
+      {% endif %}
+      {% else %}
+      <p class="mb-0">Add required skills on this posting to receive recommendations.</p>
+      {% endif %}
+    </div>
+  </div>
+  {% empty %}
+  <p>You have no job postings yet. Post a job before requesting recommendations.</p>
+  {% endfor %}
+</div>
+{% endblock content %}
