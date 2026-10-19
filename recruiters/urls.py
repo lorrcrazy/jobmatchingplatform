@@ -1,7 +1,10 @@
 from django.urls import path
 from . import views
+from . import candidate_views
 urlpatterns = [
     path('', views.index, name='recruiters.index'),
+    path('candidates/', candidate_views.search_candidates, name='recruiters.candidate_search'),
+    path('recommendations/', candidate_views.recommend_candidates, name='recruiters.recommendations'),
     path('jobs/', views.jobs, name='recruiters.jobs'),
     path('jobs/new/', views.job_create, name='recruiters.job_create'),
     path('jobs/moderation/', views.job_moderation, name='recruiters.job_moderation'),
