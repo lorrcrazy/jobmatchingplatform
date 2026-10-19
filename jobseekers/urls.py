@@ -3,6 +3,8 @@ from . import views
 
 urlpatterns = [
     path('', views.index, name='jobseekers_index'),
+    path('jobs/', views.open_jobs, name='jobseekers_jobs'),
+    path('jobs/<int:job_id>/apply/', views.apply_to_job, name='apply_to_job'),
     path('applications/<int:application_id>/status/', views.update_application_status, name='update_application_status'),
     path('applications/<int:application_id>/archive/', views.archive_application, name='archive_application'),
     path('applications/<int:application_id>/unarchive/', views.unarchive_application, name='unarchive_application'),
