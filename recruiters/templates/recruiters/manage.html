@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            
+            <!-- Header Block -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="h4 text-dark mb-0">{{ template_data.title }} (Job #{{ template_data.job_id }})</h2>
+                <a href="#" class="btn btn-outline-secondary btn-sm">Back to Dashboard</a>
+            </div>
+
+            <!-- Search Bar Block -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <!-- Sends a GET request back to the view, maintaining job_id and type route parameters -->
+                    <form method="GET" action="" class="row g-2">
+                        <div class="col-md-9 col-sm-8">
+                            <input type="text" name="search" class="form-control" placeholder="Search by username, name, or email..." value="{{ template_data.search_term }}">
+                        </div>
+                        <div class="col-md-3 col-sm-4 d-grid">
+                            <button type="submit" class="btn btn-primary">Search Candidates</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Candidates List Block -->
+            <div class="card border-0 shadow-sm rounded-3">
+                <div class="card-header bg-white py-3 border-bottom-0">
+                    <h5 class="card-title text-muted mb-0 small text-uppercase fw-bold">Candidate Roster</h5>
+                </div>
+                
+                <ul class="list-group list-group-flush">
+                    {% for user in template_data.users %}
+                        <li class="list-group-item d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center py-3 px-4 gap-3">
+                            
+                            <!-- Candidate Details Block -->
+                            <div>
+                                <h6 class="mb-0 fw-bold text-dark">{{ user.username }}</h6>
+                                <small class="text-muted d-block">{{ user.email }}</small>
+                            </div>
+
+                            <!-- Action Buttons Block -->
+                            <div class="d-flex align-items-center gap-2 w-100 w-md-auto justify-content-end">
+                                
+                                <!-- Form 1: View Application -->
+                                <form method="POST" action="" class="m-0">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="user_id" value="{{ user.id }}">
+                                    <button type="submit" name="action" value="view" class="btn btn-sm btn-outline-primary">
+                                        View Application
+                                    </button>
+                                </form>
+
+                                <!-- Form 2: Promote -->
+                                <form method="POST" action="" class="m-0">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="user_id" value="{{ user.id }}">
+                                    <button type="submit" name="action" value="promote" class="btn btn-sm btn-success">
+                                        Promote
+                                    </button>
+                                </form>
+
+                                <!-- Form 3: Reject -->
+                                <form method="POST" action="" class="m-0">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="user_id" value="{{ user.id }}">
+                                    <button type="submit" name="action" value="reject" class="btn btn-sm btn-danger">
+                                        Reject
+                                    </button>
+                                </form>
+
+                            </div>
+                        </li>
+                    {% empty %}
+                        <li class="list-group-item text-center py-5 text-muted">
+                            <p class="mb-0">No candidates found matching this criteria.</p>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock content %}
