@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+ <style>
+    .full-width-map-wrapper {
+  position: relative;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+
+.responsive-map-img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+
+.custom-step-card {
+  position: absolute;
+  width: 12%;
+  height: 25%;
+  border-radius: 8px !important;
+}
+
+
+.step-1 {
+  top: 17%;
+  left: 7%;
+}
+
+.step-2 {
+  top: 60%;
+  left: 24%;
+}
+
+.step-3 {
+  top: 60%;
+  left: 65%;
+}
+
+.step-4 {
+  top: 17%;
+  left: 82%;
+}
+
+</style>
+
+
+<div class="full-width-map-wrapper">
+  
+  <img src="{% static 'images/map.jpg' %}" alt="Map" class="responsive-map-img">
+
+
+  <div class="card custom-step-card step-1 bg-white border-0 shadow-sm">
+    <h5 class="card-header">Stage 1</h5>
+    <div class="card-body p-2 p-md-3">
+      <h6 class="card-subtitle mb-1">Applied</h6>
+      <p class="card-text text-dark">See your job's applications.</p>
+      <a href="{% url 'recruiters.manage' template_data.job_id 0 %}" class="btn btn-primary btn-sm w-100">Manage Applicants</a>
+    </div>
+  </div>
+
+  <div class="card custom-step-card step-2 bg-white border-0 shadow-sm">
+    <h5 class="card-header">Stage 2</h5>
+    <div class="card-body p-2 p-md-3">
+      <h6 class="card-subtitle mb-1">In Review</h6>
+      <p class="card-text text-dark">Gain a deeper dive into specific applications.</p>
+      <a href="{% url 'recruiters.manage' template_data.job_id 1 %}" class="btn btn-primary btn-sm w-100">Manage Applicants</a>
+    </div>
+  </div>
+
+  <div class="card custom-step-card step-3 bg-white border-0 shadow-sm">
+    <h5 class="card-header">Stage 3</h5>
+    <div class="card-body p-2 p-md-3">
+      <h6 class="card-subtitle mb-1">Interviewing</h6>
+      <p class="card-text text-dark">Look at candidates currently interviewing.</p>
+      <br/>
+      <a href="{% url 'recruiters.manage' template_data.job_id 2 %}" class="btn btn-primary btn-sm w-100">Manage Interviewees</a>
+    </div>
+  </div>
+
+  <div class="card custom-step-card step-4 bg-white border-0 shadow-sm">
+    <h5 class="card-header">Stage 4</h5>
+    <div class="card-body p-2 p-md-3">
+      <h6 class="card-subtitle mb-1">Offer</h6>
+      <p class="card-text text-dark">Look at candidates who passed the final round.</p>
+      <a href="{% url 'recruiters.manage' template_data.job_id 3 %}" class="btn btn-primary btn-sm w-100">View candidates</a>
+    </div>
+  </div>
+
+
+</div>
+{% endblock content %}

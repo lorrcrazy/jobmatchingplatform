@@ -213,6 +213,45 @@ def send_email(request):
         print(e)
         return redirect('recruiters.index')
 
+@login_required
+def map(request, job_id):
+    template_data = {}
+    template_data['title'] = 'Candidate Map'
+    template_data['job_id'] = job_id
+    return render(request, 'recruiters/map.html', {'template_data' : template_data})
+
+@login_required
+def manage(request, job_id, type):
+    search_term = request.GET.get("search")
+    STATUS_KEYS = ['applied', 'review', 'interview', 'offer', 'closed']
+
+    
+    try:
+        target_status = STATUS_KEYS[type]
+    except IndexError:
+        target_status = 'applied'
+
+    queryset = User.objects.filter(applications__status=target_status)
+
+    if search_term:
+        from django.db.models import Q
+        queryset = queryset.filter(
+            Q(username__icontains=search_term) | 
+            Q(email__icontains=search_term) | 
+            Q(first_name__icontains=search_term)
+        )
+
+    users = queryset.distinct()
+    
+    template_data = {}
+    template_data['title'] = 'Manage Candidates'
+    template_data['job_id'] = job_id
+    template_data['type'] = type
+    template_data['users'] = users
+    return render(request, 'recruiters/manage.html', {'template_data' : template_data})
+
+
+
 
 
 
