@@ -10,6 +10,7 @@ from django.core.mail import send_mail
 from django.http import HttpResponse
 from django.contrib import messages
 from django.views.decorators.http import require_POST
+from jobseekers.models import Application
 
 def index(request):
     template_data = {}
@@ -222,37 +223,41 @@ def map(request, job_id):
 
 @login_required
 def manage(request, job_id, type):
-    search_term = request.GET.get("search")
-    STATUS_KEYS = ['applied', 'review', 'interview', 'offer', 'closed']
+    if request.method == 'GET':
+        search_term = request.GET.get("search")
+        STATUS_KEYS = ['applied', 'review', 'interview', 'offer', 'closed']
 
-    
-    try:
-        target_status = STATUS_KEYS[type]
-    except IndexError:
-        target_status = 'applied'
+        
+        try:
+            target_status = STATUS_KEYS[type]
+        except IndexError:
+            target_status = 'applied'
 
-    queryset = User.objects.filter(applications__status=target_status)
+        queryset = User.objects.filter(applications__status=target_status)
 
-    if search_term:
-        from django.db.models import Q
-        queryset = queryset.filter(
-            Q(username__icontains=search_term) | 
-            Q(email__icontains=search_term) | 
-            Q(first_name__icontains=search_term)
-        )
+        if search_term:
+            from django.db.models import Q
+            queryset = queryset.filter(
+                Q(username__icontains=search_term) | 
+                Q(email__icontains=search_term) | 
+                Q(first_name__icontains=search_term)
+            )
 
-    users = queryset.distinct()
-    
-    template_data = {}
-    template_data['title'] = 'Manage Candidates'
-    template_data['job_id'] = job_id
-    template_data['type'] = type
-    template_data['users'] = users
-    return render(request, 'recruiters/manage.html', {'template_data' : template_data})
-
-
-
-
-
-
-
+        users = queryset.order_by('-applications__created_at').distinct()
+        
+        template_data = {}
+        template_data['title'] = 'Manage Applicants'
+        template_data['job'] = get_object_or_404(Job, id=job_id)
+        template_data['type'] = type
+        template_data['users'] = users
+        return render(request, 'recruiters/manage.html', {'template_data' : template_data})
+    if request.method == 'POST':
+        action = request.POST.get('action')
+        user_id = request.POST.get('user_id')
+        application = get_object_or_404(Application, user_id=user_id, job_id=job_id)
+        if (action == 'reject'):
+            application.status = 'closed'
+        if (action == 'promote'):
+            application.status = request.POST.get('selected_status')
+        application.save()
+        return redirect('recruiters.index')
