@@ -10,7 +10,8 @@ from django.core.mail import send_mail
 from django.http import HttpResponse
 from django.contrib import messages
 from django.views.decorators.http import require_POST
-from jobseekers.models import Application
+from jobseekers.models import Application, Profile
+
 
 def index(request):
     template_data = {}
@@ -261,3 +262,20 @@ def manage(request, job_id, type):
             application.status = request.POST.get('selected_status')
         application.save()
         return redirect('recruiters.index')
+
+@login_required
+def view(request, job_id, user_id):
+    candidate = get_object_or_404(User, id=user_id)
+    application = get_object_or_404(Application, user=candidate, job_id=job_id)
+    
+    profile = getattr(candidate, 'profile', None)
+
+    template_data = {}
+    template_data['candidate'] = candidate
+    template_data['application'] = application
+    template_data['profile'] = profile
+    template_data['title'] = candidate.username
+
+    return render(request, 'recruiters/view.html', {'template_data' : template_data})
+
+       
