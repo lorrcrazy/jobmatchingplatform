@@ -1,4 +1,5 @@
 import math
+import profile
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -225,7 +226,7 @@ def job_map(request):
     profile, created = Profile.objects.get_or_create(user=request.user)
     default_lat = profile.latitude if profile.latitude else 33.7743
     default_lon = profile.longitude if profile.longitude else -84.3957
-    default_name = profile.preferred_location if profile.preferred_location else 'Atlanta, GA'
+    default_name = profile.location if (profile and profile.location) else "Atlanta, GA"
 
     saved_radius = profile.preferred_commute_radius if profile.preferred_commute_radius else 25.0
     raw_lat = request.GET.get('lat')

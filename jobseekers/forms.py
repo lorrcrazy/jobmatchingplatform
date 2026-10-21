@@ -1,3 +1,4 @@
+import requests
 from django import forms
 from .models import Profile, WorkExperience, Education, Skill, Application
 
@@ -11,6 +12,10 @@ class ProfileForm(forms.ModelForm):
     hide_location_from_recruiters = forms.BooleanField(required=False, label="Hide location from recruiters")
     hide_preferred_commute_radius_from_recruiters = forms.BooleanField(required=False, label="Hide preferred commute radius from recruiters")
 
+    location = forms.CharField(
+        required=False,
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g. Woodstock, GA'})
+    )
     preferred_commute_radius = forms.FloatField(
         label="Preferred Commute Radius (miles)",
         required=False,
@@ -34,6 +39,19 @@ class ProfileForm(forms.ModelForm):
 
     def save(self, commit=True):
         profile = super().save(commit=False)
+        location_str = self.cleaned_data.get('location')
+        if location_str:
+            try:
+                url = f"https://nominatim.openstreetmap.org/search?q={location_str}&format=json"
+                headers = {'User-Agent': 'JobMatchingPlatform/1.0'}
+                response = requests.get(url, headers=headers, timeout=5)
+                if response.status_code == 200:
+                    data = response.json()
+                    if data:
+                        profile.latitude = float(data[0]['lat'])
+                        profile.longitude = float(data[0]['lon'])
+            except Exception as e:
+                print(f"Geocoding error: {e}")
         profile.is_visible_to_recruiters = not self.cleaned_data.get('hide_profile_from_recruiters')
         profile.show_headline_to_recruiters = not self.cleaned_data.get('hide_headline_from_recruiters')
         profile.show_links_to_recruiters = not self.cleaned_data.get('hide_links_from_recruiters')
