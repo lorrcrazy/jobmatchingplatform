@@ -13,6 +13,7 @@ class Profile(models.Model):
     preferred_location = models.CharField(max_length=255, blank=True, null=True)
     latitude = models.FloatField(blank=True, null=True)
     longitude = models.FloatField(blank=True, null=True)
+    preferred_commute_radius = models.FloatField(default=25.0)
     is_visible_to_recruiters = models.BooleanField(
         default=True,
         verbose_name="Let recruiters view my profile",
@@ -36,6 +37,14 @@ class Profile(models.Model):
     show_skills_to_recruiters = models.BooleanField(
         default=True,
         verbose_name="Show skills to recruiters",
+    )
+    show_location_to_recruiters = models.BooleanField(
+        default=True, 
+        verbose_name="Show location to recruiters",
+    )
+    show_preferred_commute_radius_to_recruiters = models.BooleanField(
+        default=True,
+        verbose_name="Show preferred commute radius to recruiters",
     )
 
     def __str__(self):

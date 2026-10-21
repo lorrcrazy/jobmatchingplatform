@@ -32,6 +32,9 @@
                 
                 <label for="distance">Max Distance (miles):</label>
                 <select name="distance" id="distance" onchange="this.form.submit()" style="padding: 5px; border-radius: 4px;">
+                    {% if max_dist != 10.0 and max_dist != 25.0 and max_dist != 50.0 and max_dist != 100.0 and max_dist != 500.0 %}
+                    <option value="{{ max_dist }}" selected>{{ max_dist }} miles</option>
+                    {% endif %}
                     <option value="10" {% if max_dist == 10.0 %}selected{% endif %}>10 miles</option>
                     <option value="25" {% if max_dist == 25.0 %}selected{% endif %}>25 miles</option>
                     <option value="50" {% if max_dist == 50.0 %}selected{% endif %}>50 miles</option>
