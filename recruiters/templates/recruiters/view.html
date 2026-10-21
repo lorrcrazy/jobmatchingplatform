@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container">
+    <br>
+    <h1 class="h2 mb-1 fw-bold">{{ template_data.candidate.get_full_name|default:template_data.candidate.username }}</h1>
+    <hr>
+    <p>View this user's application and visible profile details.</p>
+    <br>
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <h2 class="card-title h3 mb-2">{{ template_data.application.job_title }}</h2>
+                </div>
+                <div class="text-md-end mt-2 mt-md-0">
+                    <p class="small mb-0">Submitted: {{ template_data.application.created_at|date:"M d, Y" }}</p>
+                </div>
+            </div>
+            
+            {% if template_data.application.note %}
+                <hr>
+                <div class="bg-light p-3 rounded">
+                    <h6 class="fw-bold mb-1">Applicant Note:</h6>
+                    <p class="mb-0 text-secondary small">{{ template_data.application.note|linebreaksbr }}</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if template_data.profile and template_data.profile.recruiter_can_view_profile %}
+        <div class="row align-items-center mb-4">
+            <div class="col">
+                <p class="text-muted mb-0">
+                    {% if template_data.profile.location %} <p> <b> Location: </b> {{ template_data.profile.location }} </p> {% endif %}
+                    <p> <b> Email: </b> {{ template_data.profile.email|default:template_data.candidate.email }} </p>
+                </p>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-8">
+                
+                {% if template_data.profile.show_headline_to_recruiters and template_data.profile.headline %}
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <h5 class="card-title fw-bold text-primary mb-3">Summary</h5>
+                            <p class="card-text fs-5 text-dark">"{{ template_data.profile.headline }}"</p>
+                        </div>
+                    </div>
+                {% endif %}
+
+                {% if template_data.profile.show_experience_to_recruiters %}
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <h5 class="card-title fw-bold text-primary mb-4">Work Experience</h5>
+                            {% if template_data.profile.experiences.all %}
+                                {% for exp in template_data.profile.experiences.all %}
+                                    <div class="{% if not forloop.last %}mb-4 pb-4 border-bottom{% endif %}">
+                                        <div class="d-flex justify-content-between align-items-start flex-wrap">
+                                            <h6 class="fw-bold mb-1 text-dark">{{ exp.title }}</h6>
+                                            <span class="text-muted small">
+                                                {{ exp.start_date|date:"M Y" }} - {% if exp.end_date %}{{ exp.end_date|date:"M Y" }}{% else %}Present{% endif %}
+                                            </span>
+                                        </div>
+                                        <p class="text-secondary small mb-2 fw-medium">{{ exp.company }}</p>
+                                        {% if exp.description %}
+                                            <p class="text-muted small mb-0">{{ exp.description|linebreaksbr }}</p>
+                                        {% endif %}
+                                    </div>
+                                {% endfor %}
+                            {% else %}
+                                <p class="text-muted mb-0 small">No experience listed.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endif %}
+
+                {% if template_data.profile.show_education_to_recruiters %}
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <h5 class="card-title fw-bold text-primary mb-4">Education</h5>
+                            {% if template_data.profile.education.all %}
+                                {% for edu in template_data.profile.education.all %}
+                                    <div class="{% if not forloop.last %}mb-3{% endif %}">
+                                        <div class="d-flex justify-content-between align-items-start flex-wrap">
+                                            <h6 class="fw-bold mb-1 text-dark">{{ edu.degree }}{% if edu.field_of_study %} in {{ edu.field_of_study }}{% endif %}</h6>
+                                            <span class="text-muted small">{{ edu.start_year|default:"-" }} - {{ edu.end_year|default:"Present" }}</span>
+                                        </div>
+                                        <p class="text-secondary small mb-0">{{ edu.school }}</p>
+                                    </div>
+                                {% endfor %}
+                            {% else %}
+                                <p class="text-muted mb-0 small">No education history listed.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="col-md-4">
+                
+                {% if template_data.profile.show_links_to_recruiters %}
+                    {% if template_data.profile.website_link or template_data.profile.github_link %}
+                        <div class="card mb-4">
+                            <div class="card-body">
+                                <h5 class="card-title fw-bold text-primary mb-3">Links</h5>
+                                <div class="d-grid gap-2">
+                                    {% if template_data.profile.website_link %}
+                                        <a href="{{ template_data.profile.website_link }}" target="_blank" class="btn btn-outline-secondary btn-sm text-start text-truncate">
+                                            Portfolio Link
+                                        </a>
+                                    {% endif %}
+                                    {% if template_data.profile.github_link %}
+                                        <a href="{{ template_data.profile.github_link }}" target="_blank" class="btn btn-dark btn-sm text-start text-truncate">
+                                            GitHub Profile
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                {% endif %}
+
+                {% if template_data.profile.show_skills_to_recruiters %}
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <h5 class="card-title fw-bold text-primary mb-3">Key Skills</h5>
+                            {% if template_data.profile.skills.all %}
+                                <div class="d-flex flex-wrap gap-2">
+                                    {% for skill in template_data.profile.skills.all %}
+                                        <span class="badge bg-light text-dark border px-2.5 py-2 fw-normal rounded-pill">
+                                            {{ skill.name }}
+                                        </span>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <p class="text-muted mb-0 small">No specialized skills tracked.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+{% endblock content %}
