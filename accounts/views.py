@@ -4,6 +4,10 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from .forms import CustomUserCreationForm
 from .models import Recruiter, Jobseeker
 from django.contrib.auth.decorators import login_required
+from django.http import HttpResponseForbidden
+from django.views.decorators.http import require_POST
+from django.db import transaction
+from django.contrib.auth.models import User
 
 def _safe_next_url(request):
     next_url = request.POST.get('next') or request.GET.get('next')
@@ -11,29 +15,46 @@ def _safe_next_url(request):
         return next_url
     return None
 
-@login_required 
+@login_required
+@require_POST
+@transaction.atomic
 def jobseeker_signup(request):
-    if request.method == 'POST':
-        jobseeker = Jobseeker()
-        jobseeker.user = request.user
-        jobseeker.save()
-        return redirect('jobseekers_index')
-    return redirect(_safe_next_url(request) or 'home.index')
+    user = User.objects.select_for_update().get(pk=request.user.pk)
+
+    if (
+        Recruiter.objects.filter(user=user).exists()
+        or Jobseeker.objects.filter(user=user).exists()
+    ):
+        return HttpResponseForbidden(
+            "Please contact an administrator to change your role."
+        )
+
+    Jobseeker.objects.create(user=user)
+    return redirect("jobseekers_index")
+
+
+@login_required
+@require_POST
+@transaction.atomic
+def recruiter_signup(request):
+    user = User.objects.select_for_update().get(pk=request.user.pk)
+
+    if (
+        Recruiter.objects.filter(user=user).exists()
+        or Jobseeker.objects.filter(user=user).exists()
+    ):
+        return HttpResponseForbidden(
+            "Please contact an administrator to change your role."
+        )
+
+    Recruiter.objects.create(user=user)
+    return redirect("recruiters.index")
 
 @login_required
 def choose_signup(request):
     template_data = {}
     template_data['title'] = 'Pick Your Side'
     return render(request, 'accounts/choose_signup.html', {'template_data': template_data})
-
-@login_required
-def recruiter_signup(request):
-    if request.method == 'POST':
-        recruiter = Recruiter()
-        recruiter.user = request.user
-        recruiter.save()
-        return redirect('recruiters.index')
-    return redirect(_safe_next_url(request) or 'home.index')
 
     
 def signup(request):
