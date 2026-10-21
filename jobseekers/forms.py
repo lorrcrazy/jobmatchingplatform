@@ -8,7 +8,15 @@ class ProfileForm(forms.ModelForm):
     hide_experience_from_recruiters = forms.BooleanField(required=False, label="Hide work history from recruiters")
     hide_education_from_recruiters = forms.BooleanField(required=False, label="Hide education from recruiters")
     hide_skills_from_recruiters = forms.BooleanField(required=False, label="Hide skills from recruiters")
+    hide_location_from_recruiters = forms.BooleanField(required=False, label="Hide location from recruiters")
+    hide_preferred_commute_radius_from_recruiters = forms.BooleanField(required=False, label="Hide preferred commute radius from recruiters")
 
+    preferred_commute_radius = forms.FloatField(
+        label="Preferred Commute Radius (miles)",
+        required=False,
+        initial=25.0,
+        widget=forms.NumberInput(attrs={'class': 'form-control', 'step': '0.5', 'min': '1'})
+    )
     class Meta:
         model = Profile
         fields = ['headline', 'website_link', 'github_link', 'email', 'location']
@@ -32,6 +40,13 @@ class ProfileForm(forms.ModelForm):
         profile.show_experience_to_recruiters = not self.cleaned_data.get('hide_experience_from_recruiters')
         profile.show_education_to_recruiters = not self.cleaned_data.get('hide_education_from_recruiters')
         profile.show_skills_to_recruiters = not self.cleaned_data.get('hide_skills_from_recruiters')
+        profile.show_location_to_recruiters = not self.cleaned_data.get('hide_location_from_recruiters')
+        profile.show_preferred_commute_radius_to_recruiters = not self.cleaned_data.get('hide_preferred_commute_radius_from_recruiters')
+        radius = self.cleaned_data.get('preferred_commute_radius')
+        if radius is not None:
+            profile.preferred_commute_radius = radius
+        elif not profile.preferred_commute_radius:
+            profile.preferred_commute_radius = 25.0
         if commit:
             profile.save()
         return profile

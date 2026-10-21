@@ -49,6 +49,8 @@
     </p>
     {% endif %}
 
+    <p><strong>Preferred Commute Radius:</strong> {{ profile.preferred_commute_radius|default:"25.0" }} miles</p>
+
     <p class="mb-2">
         <strong>Email:</strong> {{ profile.email|default:"Not set" }}
         {% if isRecruiter %}

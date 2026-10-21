@@ -227,10 +227,14 @@ def job_map(request):
     default_lon = profile.longitude if profile.longitude else -84.3957
     default_name = profile.preferred_location if profile.preferred_location else 'Atlanta, GA'
 
+    saved_radius = profile.preferred_commute_radius if profile.preferred_commute_radius else 25.0
+    raw_lat = request.GET.get('lat')
+    raw_lon = request.GET.get('lon')
+    raw_dist = request.GET.get('distance')
     user_lat = float(request.GET.get('lat', default_lat))
     user_lon = float(request.GET.get('lon', default_lon))
-    location_name = request.GET.get('place_name', default_name)
-    max_dist = float(request.GET.get('distance', 25.0))
+    max_dist = float(request.GET.get('distance', saved_radius))
+    location_name = request.GET.get('place_name') or default_name
 
     approved_jobs = Job.objects.filter(
         status__iexact='approved',
@@ -248,16 +252,18 @@ def job_map(request):
                 'lat': job.latitude,
                 'lng': job.longitude,
                 'distance': round(distance, 2),
-                'url': f"/jobseekers/jobs/{job.id}/" # Adjust to your job detail url pattern
+                'url': f"/jobseekers/jobs/{job.id}/"
             })
 
     return render(request, 'jobseekers/job_map.html', {
+        'title': 'Job Map',
         'jobs': filtered_jobs,
         'max_dist': max_dist,
         'user_lat': user_lat,
         'user_lon': user_lon,
         'location_name': location_name,
     })
+
 def job_detail(request, job_id):
   job = get_object_or_404(Job, id=job_id)
   template_data = {'title': job.title, 'job': job}
