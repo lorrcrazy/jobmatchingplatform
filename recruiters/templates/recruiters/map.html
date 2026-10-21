@@ -93,4 +93,44 @@
 
 
 </div>
+<div class="container my-5">
+    <div class="card border-0 shadow-sm p-4">
+        <h3 class="mb-3">Applicant Geographic Distribution</h3>
+        <p class="text-muted">Visualizing where candidates for this position are located.</p>
+        
+        <!-- Map Container -->
+        <div id="applicant-map" style="height: 450px; width: 100%;" class="rounded shadow-sm"></div>
+    </div>
+</div>
+
+<!-- Leaflet CSS & JS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const defaultLat = {{ template_data.default_lat }};
+        const defaultLon = {{ template_data.default_lon }};
+        const applicants = {{ template_data.applicant_data_json|safe }};
+
+        const map = L.map('applicant-map').setView([defaultLat, defaultLon], 10);
+
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        referrerPolicy: 'no-referrer-when-downgrade',
+        attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        }).addTo(map);
+
+        applicants.forEach(function(candidate) {
+          if (candidate.lat && candidate.lon) {
+            L.marker([candidate.lat, candidate.lon])
+              .addTo(map)
+              .bindPopup(`<strong><a href="${candidate.url}" target="_blank">${candidate.name}</a></strong><br>${candidate.location}`);
+          }
+        });
+        setTimeout(function() {
+            map.invalidateSize();
+        }, 200);
+    });
+</script>
 {% endblock content %}

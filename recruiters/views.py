@@ -1,3 +1,4 @@
+import json
 from django.shortcuts import get_object_or_404, render, redirect
 from django.http import HttpResponseForbidden
 import json
@@ -5,12 +6,13 @@ from .forms import JobForm
 from .models import Job, Message, User
 from accounts.models import Recruiter
 from django.utils import timezone
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, user_passes_test
 from django.core.mail import send_mail
 from django.http import HttpResponse
 from django.contrib import messages
 from django.views.decorators.http import require_POST
-from jobseekers.models import Application
+from jobseekers.models import Application, Profile
+from django.urls import reverse
 
 def index(request):
     template_data = {}
@@ -216,11 +218,33 @@ def send_email(request):
 
 @login_required
 def map(request, job_id):
-    template_data = {}
-    template_data['title'] = 'Candidate Map'
-    template_data['job_id'] = job_id
-    return render(request, 'recruiters/map.html', {'template_data' : template_data})
+    job = get_object_or_404(Job, id=job_id)
+    applications = Application.objects.filter(job=job).select_related('user__profile')
+    applicant_list = []
+    for app in applications:
+        profile = getattr(app.user, 'profile', None)
+        if profile and profile.latitude is not None and profile.longitude is not None:
+            profile_url = reverse('view_profile', args=[app.user.username])
+            applicant_list.append({
+                'name': app.user.get_full_name() or app.user.username,
+                'location': profile.location or "Location not specified",
+                'lat': profile.latitude,
+                'lon': profile.longitude,
+                'url': profile_url,
+            })
 
+    recruiter_profile = getattr(request.user, 'profile', None)
+    default_lat = recruiter_profile.latitude if (recruiter_profile and recruiter_profile.latitude) else 33.7743
+    default_lon = recruiter_profile.longitude if (recruiter_profile and recruiter_profile.longitude) else -84.3957
+
+    template_data = {
+        'title': f'Applicant Map - {job.title}',
+        'job_id': job_id,
+        'applicant_data_json': json.dumps(applicant_list),
+        'default_lat': default_lat,
+        'default_lon': default_lon,
+    }
+    return render(request, 'recruiters/map.html', {'template_data': template_data})
 @login_required
 def manage(request, job_id, type):
     if request.method == 'GET':
@@ -261,3 +285,4 @@ def manage(request, job_id, type):
             application.status = request.POST.get('selected_status')
         application.save()
         return redirect('recruiters.index')
+
