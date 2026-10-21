@@ -1,72 +1,51 @@
-{% load static %}
-{% load humanize %}
-<link rel="stylesheet" href="{% static 'cart/css/styles.css' %}">
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4" style="max-width: 900px;">
+  <h1 class="mb-1">Your Opportunities</h1>
+  <p class="text-muted">Jobs you've saved to your cart.</p>
 
-<div class="card-container">
-  <div class="card-header">
-    <h2 class="sectiontitle">Your Opportunities</h2>
+  {% if template_data.posts_in_cart %}
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th>Role & Company</th>
+          <th>Salary</th>
+          <th>Location</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for cartpost in template_data.posts_in_cart %}
+          <tr>
+          <td>
+            <strong>{{ cartpost.title }}</strong>
+            <div class="text-muted small">{{ cartpost.recruiter.company_name|default:cartpost.recruiter }}</div>
+          </td>
+          <td>
+            {% if cartpost.salary_min and cartpost.salary_max %}
+              ${{ cartpost.salary_min}} - ${{ cartpost.salary_max}}
+            {% elif cartpost.salary_min %}
+              From ${{ cartpost.salary_min}}
+            {% else %}
+              Undisclosed
+            {% endif %}
+          </td>
+          <td>{{ cartpost.location }}</td>
+          <td class="text-end">
+            <form action="{% url 'cart.remove' cartpost.id %}" method="POST" class="d-inline">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline-danger btn-sm">Remove</button>
+            </form>
+            <a href="/jobseekers/jobs/?selected_job={{ cartpost.id }}" class="btn btn-outline-primary btn-sm">See More</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
   </div>
-
-<div class="job-list-container">
-  <table class="job-table">
-    <thead>
-      <tr>
-        <th>ROLE & COMPANY</th>
-        <th>SALARY</th>
-        <th>LOCATION</th>
-        <th class="text-right">ACTIONS</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for cartpost in template_data.posts_in_cart %}
-      <tr class="job-row">
-        <!-- Role Name & Company Name -->
-        <td class="role-cell">
-          <div class="role-wrapper">
-            <div class="company-icon">
-                {% if cartpost.image %}
-                <!-- Display uploaded image -->
-                <img src="{{ cartpost.image.url }}" alt="{{ cartpost.company_name }} logo" class="company-logo-img">
-                {% else %}
-                 <!-- Original fallback: Display company initial -->
-                <span>{{ cartpost.company_name|slice:":1"|upper }}</span>
-                {% endif %}
-            </div>
-            <div>
-              <div class="role-title">{{ cartpost.role }}</div>
-              <div class="company-subtitle">{{ cartpost.company }}</div>
-            </div>
-          </div>
-        </td>
-
-        <!-- Salary -->
-        <td class="salary-cell">
-          <span class="salary">${{ cartpost.salary|intcomma }}</span>
-        </td>
-
-        <!-- Location -->
-        <td class="location-cell">
-          <span class="secondary-text">{{ cartpost.location }}</span>
-        </td>
-
-        <!-- Actions: Remove & See More -->
-        <td class="actions-cell">
-          <form action="{% url 'cart.remove' cartpost.id %}" method="POST" style="display:inline;">
-            {% csrf_token %}
-            <button type="submit" class="btn-remove" title="Remove post">
-              Remove
-            </button>
-          </form>
-          
-          <a href="{% url 'cart.more' cartpost.id %}" class="btn-see-more">
-            See More 
-            <svg class="arrow-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="9 5l7 7-7 7" />
-            </svg>
-          </a>
-        </td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  {% else %}
+  <p>Your cart is empty.</p>
+  {% endif %}
 </div>
+{% endblock content %}
