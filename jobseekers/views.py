@@ -211,6 +211,8 @@ def profiles(request):
         p  = Profile.objects.all()
     return render(request, 'jobseekers/profiles.html', {'profilelist': p, 'title': 'Profiles'})
 def calculate_distance(lat1, lon1, lat2, lon2):
+    if lat1 is None or lon1 is None or lat2 is None or lon2 is None:
+        return float('inf')
     R = 3958.8
     d_lat = math.radians(lat2 - lat1)
     d_lon = math.radians(lon2 - lon1)
@@ -219,22 +221,40 @@ def calculate_distance(lat1, lon1, lat2, lon2):
     return R * c
 
 @login_required
-def mapfilter_wdummy(request):
-    user_lat = 33.7743
-    user_lon = -84.3957
-    dummy_job_locs = [
-        {"title": "Software Engineer (Tech Square)", "lat": 33.7760, "lon": -84.3890},
-        {"title": "Machine Learning Engineer (Midtown)", "lat": 33.7840, "lon": -84.3850},
-        {"title": "Web Developer (Buckhead)", "lat": 33.8480, "lon": -84.3680},
-        {"title": "Data Scientist (Downtown)", "lat": 33.7550, "lon": -84.3900},
-    ]
+def job_map(request):
+    profile, created = Profile.objects.get_or_create(user=request.user)
+    default_lat = profile.latitude if profile.latitude else 33.7743
+    default_lon = profile.longitude if profile.longitude else -84.3957
+    default_name = profile.preferred_location if profile.preferred_location else 'Atlanta, GA'
 
-    max_dist = float(request.GET.get('distance', 0.5))
+    user_lat = float(request.GET.get('lat', default_lat))
+    user_lon = float(request.GET.get('lon', default_lon))
+    location_name = request.GET.get('place_name', default_name)
+    max_dist = float(request.GET.get('distance', 25.0))
+
+    approved_jobs = Job.objects.filter(
+        status__iexact='approved',
+        latitude__isnull=False,
+        longitude__isnull=False
+    )
     filtered_jobs = []
-    for job in dummy_job_locs:
-        distance = calculate_distance(user_lat, user_lon, job["lat"], job["lon"])
+    for job in approved_jobs:
+        distance = calculate_distance(user_lat, user_lon, job.latitude, job.longitude)
         if distance <= max_dist:
-            job['distance'] = round(distance, 2)
-            filtered_jobs.append(job)
+            filtered_jobs.append({
+                'title': job.title,
+                'company': job.company_name if hasattr(job, 'company_name') else 'Company',
+                'location': job.location,
+                'lat': job.latitude,
+                'lng': job.longitude,
+                'distance': round(distance, 2),
+                'url': f"/jobseekers/jobs/{job.id}/" # Adjust to your job detail url pattern
+            })
 
-    return render(request, 'jobseekers/map_filter.html', {'jobs': filtered_jobs, 'max_dist': max_dist, 'user_loc': "Price Gilbert Library"})
+    return render(request, 'jobseekers/job_map.html', {
+        'jobs': filtered_jobs,
+        'max_dist': max_dist,
+        'user_lat': user_lat,
+        'user_lon': user_lon,
+        'location_name': location_name,
+    })

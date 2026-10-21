@@ -10,6 +10,9 @@ class Profile(models.Model):
     github_link=models.URLField(blank=True, verbose_name="GitHub Link")
     email=models.EmailField(blank=True, verbose_name="Email")
     location=models.CharField(max_length=255, blank=True, verbose_name="Location")
+    preferred_location = models.CharField(max_length=255, blank=True, null=True)
+    latitude = models.FloatField(blank=True, null=True)
+    longitude = models.FloatField(blank=True, null=True)
     is_visible_to_recruiters = models.BooleanField(
         default=True,
         verbose_name="Let recruiters view my profile",
@@ -48,6 +51,8 @@ class Profile(models.Model):
         if not self.is_visible_to_recruiters:
             return False
         return getattr(self, f'show_{section}_to_recruiters')
+    def __str__(self):
+        return f"{self.user.username}'s Profile"
 
 class WorkExperience(models.Model):
     profile = models.ForeignKey(Profile, on_delete=models.CASCADE, related_name='experiences')
