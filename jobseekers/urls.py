@@ -12,4 +12,5 @@ urlpatterns = [
     path('profile/<str:username>/', views.view_profile, name='view_profile'),
     path('profiles', views.profiles, name='profiles'),
     path('map/', views.job_map, name='job_map'),
+    path('jobs/<int:job_id>/', views.job_detail, name='job_detail'),
 ]

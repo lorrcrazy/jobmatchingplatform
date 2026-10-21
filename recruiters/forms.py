@@ -15,6 +15,9 @@ class JobForm(forms.ModelForm):
             'salary_max',
             'work_mode',
             'visa_sponsorship',
+            'location',
+            'latitude',
+            'longitude',
         ]
         widgets = {
             'title': forms.TextInput(attrs={'class': 'form-control'}),
@@ -35,6 +38,8 @@ class JobForm(forms.ModelForm):
             ),
             'work_mode': forms.Select(attrs={'class': 'form-select'}),
             'visa_sponsorship': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'latitude': forms.HiddenInput(),
+            'longitude': forms.HiddenInput(),
         }
 
     def clean(self):

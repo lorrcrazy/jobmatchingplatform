@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4 mb-5" style="max-width: 700px;">
+    <a href="{% url 'job_map' %}" class="btn btn-outline-secondary mb-3">&larr; Back to Map</a>
+
+    <div class="card shadow-sm p-4">
+        <h2 class="mb-2">{{ template_data.job.title }}</h2>
+        <p class="text-muted mb-3">
+            Posted by {{ template_data.job.recruiter.username|default:"Recruiter" }} &bull; {{ template_data.job.location }} &bull; {{ template_data.job.get_work_mode_display }}
+        </p>
+
+        <hr>
+
+        <h5 class="fw-bold">Description</h5>
+        <p>{{ template_data.job.description }}</p>
+
+        <h5 class="fw-bold mt-4">Required Skills</h5>
+        <p>{{ template_data.job.required_skills }}</p>
+
+        <h5 class="fw-bold mt-4">Salary</h5>
+        <p>${{ template_data.job.salary_min }} &ndash; ${{ template_data.job.salary_max }}</p>
+
+        {% if template_data.job.visa_sponsorship %}
+            <span class="badge bg-success mb-3">Visa Sponsorship Available</span>
+        {% endif %}
+
+        <hr class="my-4">
+
+        <!-- Optional: Application form matching your open jobs page -->
+        <h5 class="fw-bold">Apply for this Role</h5>
+        <form method="POST" action="{% url 'apply_to_job' template_data.job.id %}">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label for="note" class="form-label text-muted small">Add a note if you want this application to feel personal.</label>
+                <textarea class="form-control" id="note" name="note" rows="3" placeholder="Write a short note tailored to this role"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Apply Now</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

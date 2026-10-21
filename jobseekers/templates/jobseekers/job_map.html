@@ -78,7 +78,7 @@
                                `Company: ${job.company}<br>` +
                                `Location: ${job.location}<br>` +
                                `Distance: ${job.distance} miles away<br>` +
-                               `<a href="${job.url}">View Job Details</a>`;
+                               `<a href="${job.url}">View Job Details</a>`
             
             L.marker([job.lat, job.lng], {icon: greenJobIcon}).addTo(map)
                 .bindPopup(popupContent);
