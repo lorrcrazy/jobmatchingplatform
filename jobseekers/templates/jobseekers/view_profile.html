@@ -5,60 +5,75 @@
 <h1 class="h3 mb-3">{{ profile.user.username }}'s Profile</h1>
 
 {% if is_owner %}
-    <p><a class="btn btn-sm btn-outline-primary" href="/jobseekers/profile/edit/">Edit Profile</a></p>
-    <p class="text-muted small">You are viewing your full profile. A red dot means that item is hidden from recruiters (only visible to you).</p>
+    <p><a class="btn btn-sm btn-outline-primary" href="{% url 'edit_profile' %}">Edit Profile</a></p>
+    <p class="text-muted small">This is your full profile, including items hidden from recruiters. A red mark means recruiters cannot see that item.</p>
     {% if not profile.is_visible_to_recruiters %}
-    <p class="small text-danger">● Entire profile is hidden from recruiters (only visible to you)</p>
+    <p class="small text-danger mb-3">● Entire profile is hidden from recruiters</p>
     {% endif %}
 {% endif %}
 
-<p>Headline: {{ profile.headline|default:"No headline set" }}</p>
-<p>Portfolio: <a href="{{ profile.website_link }}" target="_blank">{{ profile.website_link }}</a></p>
-<p>GitHub: <a href="{{ profile.github_link }}" target="_blank">{{ profile.github_link }}</a></p>
-<p>Email: {{ profile.email}}
-    {% if isRecruiter %}
-        <form method="POST" action="{% url 'recruiters.email' %}">
-        {% csrf_token %}
-        <input type="hidden" name="email" value="{{ profile.email }}">
-        <button type="submit" class="btn btn-primary">Email</button>
-    {% endif %}
-</form></p>
 {% if can_view_profile %}
     {% if can_view_headline %}
     <p class="mb-2">
-        <strong>Headline:</strong> {{ profile.headline|default:"No headline set" }}
+        <strong>Headline:</strong> {{ profile.headline|default:"Not set" }}
         {% if is_owner and not profile.show_headline_to_recruiters %}
-        <span class="text-danger small">● Hidden from recruiters (only visible to you)</span>
+        <span class="text-danger small">● Hidden from recruiters</span>
         {% endif %}
     </p>
     {% endif %}
+
+    <p class="mb-2"><strong>Location:</strong> {{ profile.location|default:"Not set" }}</p>
+
     {% if can_view_links %}
     <p class="mb-2">
-        <strong>Portfolio:</strong> <a href="{{ profile.website_link }}" target="_blank">{{ profile.website_link }}</a>
+        <strong>Portfolio:</strong>
+        {% if profile.website_link %}
+        <a href="{{ profile.website_link }}" target="_blank">{{ profile.website_link }}</a>
+        {% else %}
+        Not set
+        {% endif %}
         {% if is_owner and not profile.show_links_to_recruiters %}
-        <span class="text-danger small">● Hidden from recruiters (only visible to you)</span>
+        <span class="text-danger small">● Hidden from recruiters</span>
         {% endif %}
     </p>
     <p class="mb-3">
-        <strong>GitHub:</strong> <a href="{{ profile.github_link }}" target="_blank">{{ profile.github_link }}</a>
+        <strong>GitHub:</strong>
+        {% if profile.github_link %}
+        <a href="{{ profile.github_link }}" target="_blank">{{ profile.github_link }}</a>
+        {% else %}
+        Not set
+        {% endif %}
         {% if is_owner and not profile.show_links_to_recruiters %}
-        <span class="text-danger small">● Hidden from recruiters (only visible to you)</span>
+        <span class="text-danger small">● Hidden from recruiters</span>
         {% endif %}
     </p>
     {% endif %}
+
+    <p class="mb-2">
+        <strong>Email:</strong> {{ profile.email|default:"Not set" }}
+        {% if isRecruiter %}
+        <form method="POST" action="{% url 'recruiters.email' %}" class="d-inline">
+            {% csrf_token %}
+            <input type="hidden" name="email" value="{{ profile.email }}">
+            <button type="submit" class="btn btn-primary btn-sm">Email</button>
+        </form>
+        {% endif %}
+    </p>
 
     {% if can_view_experience %}
     <h2 class="h5 mt-4">
         Work History
         {% if is_owner and not profile.show_experience_to_recruiters %}
-        <span class="text-danger small">● Hidden from recruiters (only visible to you)</span>
+        <span class="text-danger small">● Hidden from recruiters</span>
         {% endif %}
     </h2>
     {% for exp in profile.experiences.all %}
         <div class="mb-3">
-            <strong>{{ exp.title }}</strong> at {{ exp.company }}<br>
-            <small class="text-muted">{{ exp.start_date }} - {% if exp.end_date %}{{ exp.end_date }}{% else %}Present{% endif %}</small>
+            {% if exp.title %}<strong>{{ exp.title }}</strong> at {{ exp.company }}{% else %}<strong>{{ exp.company }}</strong>{% endif %}<br>
+            <small class="text-muted">{{ exp.start_date|default:"No start date" }} – {% if exp.end_date %}{{ exp.end_date }}{% else %}Present{% endif %}</small>
+            {% if exp.description %}
             <p class="mb-0">{{ exp.description }}</p>
+            {% endif %}
         </div>
     {% empty %}
         <p class="text-muted">No work experience listed yet.</p>
@@ -69,7 +84,7 @@
     <h2 class="h5 mt-4">
         Education
         {% if is_owner and not profile.show_education_to_recruiters %}
-        <span class="text-danger small">● Hidden from recruiters (only visible to you)</span>
+        <span class="text-danger small">● Hidden from recruiters</span>
         {% endif %}
     </h2>
     {% for edu in profile.education.all %}
@@ -79,7 +94,7 @@
             <br>{{ edu.degree }}{% if edu.degree and edu.field_of_study %} in {% endif %}{{ edu.field_of_study }}
             {% endif %}
             {% if edu.start_year or edu.end_year %}
-            <br><small class="text-muted">{{ edu.start_year|default:"" }}{% if edu.start_year or edu.end_year %} - {% endif %}{{ edu.end_year|default:"Present" }}</small>
+            <br><small class="text-muted">{{ edu.start_year|default:"" }}{% if edu.start_year or edu.end_year %} – {% endif %}{{ edu.end_year|default:"Present" }}</small>
             {% endif %}
         </div>
     {% empty %}
@@ -91,7 +106,7 @@
     <h2 class="h5 mt-4">
         Skills
         {% if is_owner and not profile.show_skills_to_recruiters %}
-        <span class="text-danger small">● Hidden from recruiters (only visible to you)</span>
+        <span class="text-danger small">● Hidden from recruiters</span>
         {% endif %}
     </h2>
     <ul>

@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4" style="max-width: 760px;">
+  <p><a href="{% url 'recruiters.index' %}">← Back to dashboard</a></p>
+  <h1 class="mb-1">Search Candidates</h1>
+  <p class="text-muted">Find visible profiles by skill, location, or project. A project match looks at work history.</p>
+
+  <form method="get" class="row g-2 align-items-end mb-4">
+    <div class="col-md-4">
+      <label class="form-label" for="skill">Skills</label>
+      <input id="skill" name="skill" value="{{ skill }}" class="form-control" placeholder="Python, Django">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label" for="location">Location</label>
+      <input id="location" name="location" value="{{ location }}" class="form-control" placeholder="Atlanta">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label" for="project">Projects</label>
+      <input id="project" name="project" value="{{ project }}" class="form-control" placeholder="API, Google">
+    </div>
+    <div class="col-md-2">
+      <button type="submit" class="btn btn-primary w-100">Search</button>
+    </div>
+  </form>
+
+  {% if not searched %}
+    <p>Enter at least one field to search.</p>
+  {% else %}
+    {% for match in matches %}
+    <div class="card mb-3">
+      <div class="card-body">
+        <h2 class="h5 mb-1">{{ match.profile.user.username }}</h2>
+        {% if match.headline %}<p class="mb-1">{{ match.headline }}</p>{% endif %}
+        <p class="mb-1"><strong>Location:</strong> {{ match.profile.location|default:"Not set" }}</p>
+        <p class="mb-1">
+          <strong>Skills:</strong>
+          {% if match.skills %}{{ match.skills|join:", " }}{% else %}Not listed{% endif %}
+        </p>
+        {% if match.projects %}
+        <p class="mb-2"><strong>Projects:</strong>
+          {% for project in match.projects %}
+            {{ project.title|default:project.company }}{% if project.company and project.title %} at {{ project.company }}{% endif %}{% if not forloop.last %}, {% endif %}
+          {% endfor %}
+        </p>
+        {% endif %}
+        <a class="btn btn-outline-primary btn-sm" href="{% url 'view_profile' match.profile.user.username %}">View Profile</a>
+      </div>
+    </div>
+    {% empty %}
+    <p>No visible candidates match that search.</p>
+    {% endfor %}
+  {% endif %}
+</div>
+{% endblock content %}

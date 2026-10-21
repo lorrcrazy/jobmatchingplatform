@@ -1,9 +1,11 @@
 import math
 from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.forms import inlineformset_factory
+from django.views.decorators.http import require_POST
 from .models import Profile, WorkExperience, Education, Skill, Application
-from .forms import ProfileForm, ExperienceForm, EducationForm, SkillForm, ApplicationForm
+from .forms import ProfileForm, ExperienceForm, EducationForm, SkillForm, ApplicationForm, JobApplicationForm
 from recruiters.models import Job
 
 from accounts.models import Recruiter
@@ -60,6 +62,49 @@ def unarchive_application(request, application_id):
         application.save()
     return redirect('jobseekers_index')
 
+def open_jobs(request):
+    jobs = Job.objects.filter(status=Job.Status.APPROVED).select_related('recruiter__user')
+    applications_by_job = {}
+    if request.user.is_authenticated:
+        applications_by_job = {
+            application.job_id: application
+            for application in request.user.applications.filter(job__isnull=False)
+        }
+    for job in jobs:
+        job.existing_application = applications_by_job.get(job.id)
+    return render(request, 'jobseekers/jobs.html', {
+        'template_data': {'title': 'Open Jobs'},
+        'jobs': jobs,
+    })
+
+@login_required
+@require_POST
+def apply_to_job(request, job_id):
+    job = get_object_or_404(Job, id=job_id, status=Job.Status.APPROVED)
+    if job.recruiter.user_id == request.user.id:
+        messages.error(request, 'You cannot apply to your own job posting.')
+        return redirect('jobseekers_jobs')
+
+    form = JobApplicationForm(request.POST)
+    if not form.is_valid():
+        messages.error(request, 'Keep the note to 1000 characters or fewer.')
+        return redirect('jobseekers_jobs')
+
+    _, created = Application.objects.get_or_create(
+        user=request.user,
+        job=job,
+        defaults={
+            'company': job.recruiter.user.username,
+            'job_title': job.title,
+            'note': form.cleaned_data['note'],
+        },
+    )
+    if created:
+        messages.success(request, f'You applied to {job.title}.')
+    else:
+        messages.info(request, f'You already applied to {job.title}.')
+    return redirect('jobseekers_jobs')
+
 @login_required
 def edit_profile(request):
     profile, created = Profile.objects.get_or_create(user=request.user)
@@ -96,13 +141,16 @@ def edit_profile(request):
     })
 
 def view_profile(request, username):
-    profile = get_object_or_404(Profile, user__username = username)
-    isRecruiter = Recruiter.objects.filter(user=request.user).first() != None
-    return render(request, 'jobseekers/view_profile.html', {'profile': profile, 'isRecruiter' : isRecruiter})
+    profile = get_object_or_404(Profile, user__username=username)
     is_owner = profile.is_owner(request.user)
+    is_recruiter = (
+        request.user.is_authenticated
+        and Recruiter.objects.filter(user=request.user).exists()
+    )
     return render(request, 'jobseekers/view_profile.html', {
         'profile': profile,
         'is_owner': is_owner,
+        'isRecruiter': is_recruiter,
         'can_view_profile': is_owner or profile.recruiter_can_view_profile(),
         'can_view_headline': is_owner or profile.recruiter_can_view('headline'),
         'can_view_links': is_owner or profile.recruiter_can_view('links'),

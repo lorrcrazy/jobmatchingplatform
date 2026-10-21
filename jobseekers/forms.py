@@ -11,7 +11,7 @@ class ProfileForm(forms.ModelForm):
 
     class Meta:
         model = Profile
-        fields = ['headline', 'website_link', 'github_link', 'email']
+        fields = ['headline', 'website_link', 'github_link', 'email', 'location']
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -91,3 +91,11 @@ class ApplicationForm(forms.ModelForm):
             'company': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Company'}),
             'job_title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Job title'}),
         }
+
+class JobApplicationForm(forms.Form):
+    note = forms.CharField(
+        required=False,
+        max_length=1000,
+        strip=True,
+        label='Note',
+    )

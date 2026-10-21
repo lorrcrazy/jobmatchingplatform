@@ -9,6 +9,7 @@ class Profile(models.Model):
     website_link=models.URLField(blank=True, verbose_name="Portfolio Link")
     github_link=models.URLField(blank=True, verbose_name="GitHub Link")
     email=models.EmailField(blank=True, verbose_name="Email")
+    location=models.CharField(max_length=255, blank=True, verbose_name="Location")
     is_visible_to_recruiters = models.BooleanField(
         default=True,
         verbose_name="Let recruiters view my profile",
@@ -92,8 +93,16 @@ class Application(models.Model):
     ]
 
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='applications')
+    job = models.ForeignKey(
+        'recruiters.Job',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='applications',
+    )
     company = models.CharField(max_length=250)
     job_title = models.CharField(max_length=250)
+    note = models.CharField(max_length=1000, blank=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_APPLIED)
     archived = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -101,6 +110,13 @@ class Application(models.Model):
 
     class Meta:
         ordering = ['-updated_at']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['user', 'job'],
+                condition=models.Q(job__isnull=False),
+                name='unique_application_per_job',
+            ),
+        ]
 
     def __str__(self):
         return f"{self.job_title} at {self.company} ({self.get_status_display()})"

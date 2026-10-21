@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4" style="max-width: 760px;">
+  <p><a href="{% url 'jobseekers_index' %}">← Back to dashboard</a></p>
+  <h1 class="mb-1">Open Jobs</h1>
+  <p class="text-muted">Apply with one click. Add a note if you want this application to feel personal.</p>
+
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags|default:'info' }}" role="alert">{{ message }}</div>
+  {% endfor %}
+
+  {% for job in jobs %}
+  <div class="card mb-3">
+    <div class="card-body">
+      <h2 class="h5 mb-1">{{ job.title }}</h2>
+      <p class="text-muted mb-2">
+        Posted by {{ job.recruiter.user.username }} · {{ job.location }} · {{ job.get_work_mode_display }}
+      </p>
+      <p>{{ job.description }}</p>
+      {% if job.required_skills %}
+      <p class="mb-2"><strong>Skills:</strong> {{ job.required_skills }}</p>
+      {% endif %}
+      {% if job.salary_min or job.salary_max %}
+      <p class="mb-2">
+        <strong>Salary:</strong>
+        {% if job.salary_min %}${{ job.salary_min }}{% else %}Not specified{% endif %}
+        –
+        {% if job.salary_max %}${{ job.salary_max }}{% else %}Not specified{% endif %}
+      </p>
+      {% endif %}
+      {% if job.visa_sponsorship %}
+      <p class="mb-2">Visa sponsorship available</p>
+      {% endif %}
+
+      {% if job.existing_application %}
+        <p class="mb-1"><span class="badge text-bg-success">Applied</span></p>
+        {% if job.existing_application.note %}
+        <p class="mb-0"><strong>Your note:</strong> {{ job.existing_application.note|linebreaksbr }}</p>
+        {% else %}
+        <p class="text-muted mb-0">Applied with no note.</p>
+        {% endif %}
+      {% elif user.is_authenticated %}
+        <form method="post" action="{% url 'apply_to_job' job.id %}">
+          {% csrf_token %}
+          <label class="form-label" for="note-{{ job.id }}">Note</label>
+          <textarea id="note-{{ job.id }}" name="note" class="form-control mb-2" rows="3" maxlength="1000" placeholder="Write a short note tailored to this role"></textarea>
+          <button type="submit" class="btn btn-primary">Apply</button>
+        </form>
+      {% else %}
+        <a class="btn btn-primary" href="{% url 'accounts.login' %}?next={% url 'jobseekers_jobs' %}">Log in to apply</a>
+      {% endif %}
+    </div>
+  </div>
+  {% empty %}
+  <p>No open jobs right now.</p>
+  {% endfor %}
+</div>
+{% endblock content %}
