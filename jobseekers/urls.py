@@ -9,7 +9,7 @@ urlpatterns = [
     path('applications/<int:application_id>/archive/', views.archive_application, name='archive_application'),
     path('applications/<int:application_id>/unarchive/', views.unarchive_application, name='unarchive_application'),
     path('profile/edit/', views.edit_profile, name='edit_profile'),
-    path('profile/map-filter/', views.mapfilter_wdummy, name='mapfilter_wdummy'),
     path('profile/<str:username>/', views.view_profile, name='view_profile'),
     path('profiles', views.profiles, name='profiles'),
+    path('map/', views.job_map, name='job_map'),
 ]

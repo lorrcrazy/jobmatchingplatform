@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="referrer" content="no-referrer-when-downgrade">
+    <title>Find Nearby Jobs - Job Seeker Map</title>
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <!-- Leaflet Geocoder CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css" />
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 20px; background-color: #f8f9fa; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        h1 { color: #333; }
+        .controls { background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 20px; display: flex; gap: 15px; align-items: center; flex-wrap: wrap; }
+        #map { height: 550px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .back-link { display: inline-block; margin-bottom: 15px; text-decoration: none; color: #007bff; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/jobseekers/" class="back-link">&larr; Back to Dashboard</a>
+        <h1>Job Map</h1>
+        <p>Currently viewing jobs near: <strong>{{ location_name }}</strong> within <strong>{{ max_dist }} miles</strong>.</p>
+
+        <!-- Distance Filter Form -->
+        <div class="controls">
+            <form method="GET" action="" style="display: flex; gap: 10px; align-items: center;">
+                <input type="hidden" name="lat" id="id_lat" value="{{ user_lat }}">
+                <input type="hidden" name="lon" id="id_lon" value="{{ user_lon }}">
+                <input type="hidden" name="place_name" id="id_place_name" value="{{ location_name }}">
+                
+                <label for="distance">Max Distance (miles):</label>
+                <select name="distance" id="distance" onchange="this.form.submit()" style="padding: 5px; border-radius: 4px;">
+                    <option value="10" {% if max_dist == 10.0 %}selected{% endif %}>10 miles</option>
+                    <option value="25" {% if max_dist == 25.0 %}selected{% endif %}>25 miles</option>
+                    <option value="50" {% if max_dist == 50.0 %}selected{% endif %}>50 miles</option>
+                    <option value="100" {% if max_dist == 100.0 %}selected{% endif %}>100 miles</option>
+                    <option value="500" {% if max_dist == 500.0 %}selected{% endif %}>500 miles</option>
+                </select>
+            </form>
+            <span style="color: #666; font-size: 0.9rem;">(Tip: Use the search icon on the map to check a new city! Jobs are green pings.)</span>
+        </div>
+
+        <!-- The Map Container -->
+        <div id="map"></div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
+
+    <script>
+        var userLat = {{ user_lat }};
+        var userLon = {{ user_lon }};
+        var map = L.map('map').setView([userLat, userLon], 11);
+
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        referrerPolicy: 'no-referrer-when-downgrade',
+        attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        }).addTo(map);
+
+        var greenJobIcon = L.icon({
+            iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png',
+            shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+            iconSize: [25, 41],
+            iconAnchor: [12, 41],
+            popupAnchor: [1, -34],
+            shadowSize: [41, 41]
+        });
+
+        var userMarker = L.marker([userLat, userLon]).addTo(map)
+            .bindPopup("<b>Current Center:</b> {{ location_name }}").openPopup();
+
+        var jobsData = {{ jobs|safe }};
+        jobsData.forEach(function(job) {
+            var popupContent = `<b>${job.title}</b><br>` +
+                               `Company: ${job.company}<br>` +
+                               `Location: ${job.location}<br>` +
+                               `Distance: ${job.distance} miles away<br>` +
+                               `<a href="${job.url}">View Job Details</a>`;
+            
+            L.marker([job.lat, job.lng], {icon: greenJobIcon}).addTo(map)
+                .bindPopup(popupContent);
+        });
+
+        var geocoder = L.Control.geocoder({
+            defaultMarkGeocode: false
+        })
+        .on('markgeocode', function(e) {
+            var bbox = e.geocode.bbox;
+            var center = e.geocode.center;
+            var placeName = e.geocode.name;
+
+            // Update hidden inputs and reload page with new coordinates
+            document.getElementById('id_lat').value = center.lat;
+            document.getElementById('id_lon').value = center.lng;
+            document.getElementById('id_place_name').value = placeName;
+
+            var currentDist = document.getElementById('distance').value;
+            window.location.href = `?lat=${center.lat}&lon=${center.lng}&distance=${currentDist}&place_name=${encodeURIComponent(placeName)}`;
+        })
+        .addTo(map);
+    </script>
+</body>
+</html>
