@@ -42,14 +42,11 @@
                             <div class="d-flex align-items-center gap-2 w-100 w-md-auto justify-content-end">
                                 
 
-                                <form method="POST" action="" class="m-0">
-                                    {% csrf_token %}
-
                                     <input type="hidden" name="user_id" value="{{ user.id }}">
-                                    <button type="submit" name="action" value="view" class="btn btn-sm btn-outline-primary">
+                                    <a href="{%url 'recruiters.view' template_data.job.id user.id %}" class="btn btn-sm btn-outline-primary">
                                         View Application
-                                    </button>
-                                </form>
+                                    </a>
+
 
                                 {% if template_data.type != 3 %}
                                 <form method="POST" action="" class="m-0 d-flex align-items-end gap-2 align-items-center">
