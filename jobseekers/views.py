@@ -4,6 +4,7 @@ from django.contrib.auth.decorators import login_required
 from django.forms import inlineformset_factory
 from .models import Profile, WorkExperience, Education, Skill, Application
 from .forms import ProfileForm, ExperienceForm, EducationForm, SkillForm, ApplicationForm
+from recruiters.models import Job
 
 from accounts.models import Recruiter
 # Create your views here.
