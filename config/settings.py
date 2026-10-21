@@ -144,3 +144,16 @@ EMAIL_HOST_USER = 'trovejobsandrecruiting@gmail.com'
 EMAIL_HOST_PASSWORD = 'lalfwpvahpzsdfnu'
 DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 LOGIN_URL = 'accounts.login'
+
+
+#user story 18 source resolution
+CSP_SCRIPT_SRC = [
+    "'self'",
+    "'unsafe-inline'",
+    "https://unpkg.com",
+]
+CSP_IMG_SRC = [
+    "'self'",
+    "data:",
+    "https://*.tile.openstreetmap.org",
+]

@@ -20,27 +20,28 @@
             {% endif %}
 
             {% for field in template_data.form %}
-              {% if field.name == 'visa_sponsorship' %}
-                <div class="form-check mb-3">
-                  {{ field }}
-                  <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
-                  {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
-                </div>
-              {% else %}
-                <div class="mb-3">
-                  <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
-                  {{ field }}
-                  {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
-                  {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
-                </div>
+              {% if field.name != 'latitude' and field.name != 'longitude' %}
+                {% if field.name == 'visa_sponsorship' %}
+                  <div class="form-check mb-3">
+                    {{ field }}
+                    <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                  </div>
+                {% else %}
+                  <div class="mb-3">
+                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                    {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                  </div>
+                {% endif %}
               {% endif %}
             {% endfor %}
 
             <div class="mb-3">
-              <label class="form-label">Office Location Map</label>
+              <div class="form-label fw-bold">Office Location Map</div>
               <p class="text-muted small">Search for a street address/city or click directly on the map to pin the exact office location.</p>
               <div id="pin-map" style="height: 400px; width: 100%; border-radius: 8px; border: 1px solid #ced4da;"></div>
-
               {{ template_data.form.latitude }}
               {{ template_data.form.longitude }}
             </div>
@@ -61,8 +62,11 @@
 
 <script>
     document.addEventListener("DOMContentLoaded", function() {
-        let initialLat = document.getElementById('id_latitude').value;
-        let initialLng = document.getElementById('id_longitude').value;
+        const latInput = document.getElementById('id_latitude');
+        const lngInput = document.getElementById('id_longitude');
+
+        let initialLat = latInput && latInput.value ? latInput.value : null;
+        let initialLng = lngInput && lngInput.value ? lngInput.value : null;
         
         let mapLat = initialLat ? parseFloat(initialLat) : 33.7490;
         let mapLng = initialLng ? parseFloat(initialLng) : -84.3880;
@@ -70,8 +74,10 @@
 
         const map = L.map('pin-map').setView([mapLat, mapLng], zoom);
 
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '&copy; OpenStreetMap contributors'
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            referrerPolicy: 'no-referrer-when-downgrade',
+            attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         }).addTo(map);
 
         let marker;
@@ -79,10 +85,12 @@
             marker = L.marker([mapLat, mapLng]).addTo(map);
         }
 
-        // Function to update hidden fields and marker
         function updateLocation(lat, lng) {
-            document.getElementById('id_latitude').value = lat;
-            document.getElementById('id_longitude').value = lng;
+            console.log("Setting coordinates to:", lat, lng);
+            const latInput = document.getElementById('id_latitude');
+            const lngInput = document.getElementById('id_longitude');
+            if (latInput) latInput.value = lat;
+            if (lngInput) lngInput.value = lng;
 
             if (marker) {
                 marker.setLatLng([lat, lng]);
@@ -92,12 +100,10 @@
             map.setView([lat, lng], 15);
         }
 
-        // Click on map event
         map.on('click', function(e) {
             updateLocation(e.latlng.lat, e.latlng.lng);
         });
 
-        // Add Search / Geocoder Bar to the Map
         L.Control.geocoder({
             defaultMarkGeocode: false,
             placeholder: "Search address or city..."

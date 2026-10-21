@@ -258,3 +258,7 @@ def job_map(request):
         'user_lon': user_lon,
         'location_name': location_name,
     })
+def job_detail(request, job_id):
+  job = get_object_or_404(Job, id=job_id)
+  template_data = {'title': job.title, 'job': job}
+  return render(request, 'jobseekers/job_detail.html', {'template_data': template_data})
