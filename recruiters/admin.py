@@ -1,8 +1,9 @@
 from django.contrib import admin
-from .models import Job, Message, Report
+from .models import Job, Message, Report, SavedSearch
 # Register your models here.
 admin.site.register(Message)
 admin.site.register(Report)
+admin.site.register(SavedSearch)
 
 @admin.register(Job)
 class JobAdmin(admin.ModelAdmin):

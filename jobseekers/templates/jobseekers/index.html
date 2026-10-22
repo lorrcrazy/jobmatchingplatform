@@ -7,7 +7,8 @@
 <p>Signed in as {{ user.username }}</p>
 <a class="btn btn-primary" href="{% url 'edit_profile' %}">Edit Profile</a>
 <a class="btn btn-outline-primary" href="{% url 'view_profile' user.username %}">View Profile</a>
-<a class="btn btn-outline-primary" href="{% url 'jobseekers_jobs' %}">Browse Jobs</a>
+<a class="btn btn-outline-primary" href="{% url 'job_board' %}">Browse Jobs</a>
+<a class="btn btn-outline-primary" href="{% url 'mapfilter_wdummy' %}">Job Map</a>
 <a class="btn btn-outline-primary" href="{% url 'job_map' %}">Job Map</a>
 <a class="btn btn-outline-primary" href="{% url 'home.chat' user.username %}">Direct Messages</a>
 <a class="btn btn-outline-secondary" href="{% url 'accounts.logout' %}">Log out</a>

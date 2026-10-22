@@ -2,6 +2,7 @@ from django.db import models
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from accounts.models import Recruiter
+from jobseekers.models import Profile
 # Create your models here.
 
 
@@ -95,4 +96,20 @@ class Report(models.Model):
             on_delete=models.CASCADE)
     def __str__(self):
         return str(self.id) + ' - ' + self.accused_user.get_full_name()
+
+
+class SavedSearch(models.Model):
+    recruiter = models.ForeignKey(
+        Recruiter, on_delete=models.CASCADE, related_name="saved_searches"
+    )
+    name = models.CharField(max_length=150)
+    skill = models.CharField(max_length=255, blank=True)
+    location = models.CharField(max_length=255, blank=True)
+    project = models.CharField(max_length=255, blank=True)
+    seen_profiles = models.ManyToManyField(Profile, blank=True)
+    last_viewed_at = models.DateTimeField(auto_now_add=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f" Saved: {self.name}"
 

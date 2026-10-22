@@ -1,58 +1,180 @@
 {% extends 'base.html' %}
 {% block content %}
-<div class="container py-4" style="max-width: 760px;">
-  <p><a href="{% url 'jobseekers_index' %}">← Back to dashboard</a></p>
+<div class="container py-4" style="max-width: 1100px;">
+  <p><a href="/jobseekers/">← Back to dashboard</a></p>
   <h1 class="mb-1">Open Jobs</h1>
   <p class="text-muted">Apply with one click. Add a note if you want this application to feel personal.</p>
 
-  {% for message in messages %}
-    <div class="alert alert-{{ message.tags|default:'info' }}" role="alert">{{ message }}</div>
-  {% endfor %}
-
-  {% for job in jobs %}
-  <div class="card mb-3">
-    <div class="card-body">
-      <h2 class="h5 mb-1">{{ job.title }}</h2>
-      <p class="text-muted mb-2">
-        Posted by {{ job.recruiter.user.username }} · {{ job.location }} · {{ job.get_work_mode_display }}
-      </p>
-      <p>{{ job.description }}</p>
-      {% if job.required_skills %}
-      <p class="mb-2"><strong>Skills:</strong> {{ job.required_skills }}</p>
-      {% endif %}
-      {% if job.salary_min or job.salary_max %}
-      <p class="mb-2">
-        <strong>Salary:</strong>
-        {% if job.salary_min %}${{ job.salary_min }}{% else %}Not specified{% endif %}
-        –
-        {% if job.salary_max %}${{ job.salary_max }}{% else %}Not specified{% endif %}
-      </p>
-      {% endif %}
-      {% if job.visa_sponsorship %}
-      <p class="mb-2">Visa sponsorship available</p>
-      {% endif %}
-
-      {% if job.existing_application %}
-        <p class="mb-1"><span class="badge text-bg-success">Applied</span></p>
-        {% if job.existing_application.note %}
-        <p class="mb-0"><strong>Your note:</strong> {{ job.existing_application.note|linebreaksbr }}</p>
-        {% else %}
-        <p class="text-muted mb-0">Applied with no note.</p>
-        {% endif %}
-      {% elif user.is_authenticated %}
-        <form method="post" action="{% url 'apply_to_job' job.id %}">
-          {% csrf_token %}
-          <label class="form-label" for="note-{{ job.id }}">Note</label>
-          <textarea id="note-{{ job.id }}" name="note" class="form-control mb-2" rows="3" maxlength="1000" placeholder="Write a short note tailored to this role"></textarea>
-          <button type="submit" class="btn btn-primary">Apply</button>
-        </form>
-      {% else %}
-        <a class="btn btn-primary" href="{% url 'accounts.login' %}?next={% url 'jobseekers_jobs' %}">Log in to apply</a>
+  <form method="get" class="mb-4">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-6">
+        <input name="q" value="{{ query }}" class="form-control"
+               placeholder="Search title, skills, location, recruiter...">
+      </div>
+      <div class="col-md-3">
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="recommended" name="recommended" value="true"
+                 {% if is_recommended %}checked{% endif %}>
+          <label class="form-check-label" for="recommended">Recommended only</label>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <button type="submit" class="btn btn-primary w-100">Search</button>
+      </div>
+    </div>
+    <details class="mt-3" {% if location or work_modes or min_salary or max_salary or visa_sponsorship %}open{% endif %}>
+      <summary class="mb-2">Filters</summary>
+      <div class="row g-2 align-items-end">
+        <div class="col-md-3">
+          <label class="form-label" for="location">Location</label>
+          <input id="location" name="location" value="{{ location }}" class="form-control" placeholder="New York, Remote">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label d-block">Work Mode</label>
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="checkbox" name="work_mode" value="REMOTE" id="wm-remote"
+                   {% if 'REMOTE' in work_modes %}checked{% endif %}>
+            <label class="form-check-label" for="wm-remote">Remote</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="checkbox" name="work_mode" value="HYBRID" id="wm-hybrid"
+                   {% if 'HYBRID' in work_modes %}checked{% endif %}>
+            <label class="form-check-label" for="wm-hybrid">Hybrid</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="checkbox" name="work_mode" value="ONSITE" id="wm-onsite"
+                   {% if 'ONSITE' in work_modes %}checked{% endif %}>
+            <label class="form-check-label" for="wm-onsite">On-site</label>
+          </div>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label" for="min_salary">Min salary</label>
+          <input id="min_salary" type="number" name="min_salary" value="{{ min_salary }}" class="form-control">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label" for="max_salary">Max salary</label>
+          <input id="max_salary" type="number" name="max_salary" value="{{ max_salary }}" class="form-control">
+        </div>
+        <div class="col-md-2">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="visa" name="visa_sponsorship" value="true"
+                   {% if visa_sponsorship %}checked{% endif %}>
+            <label class="form-check-label" for="visa">Visa sponsorship</label>
+          </div>
+          <a href="." class="small">Clear all</a>
+        </div>
+      </div>
+    </details>
+  </form>
+  {% if jobs %}
+  <div class="row">
+    <div class="col-md-5">
+      <p class="text-muted small text-uppercase">{{ jobs|length }} Jobs Found</p>
+      <div class="list-group mb-4">
+        {% for job in jobs %}
+        <a href="?{{ base_query }}{% if base_query %}&{% endif %}selected_job={{ job.id }}"
+           class="job-tab list-group-item list-group-item-action {% if job == selected_job %}selected{% endif %}">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <strong>{{ job.title }}</strong>
+              <div class="text-muted small">{{ job.recruiter.company_name|default:job.recruiter }}</div>
+            </div>
+            {% if job.id in user_applied_job_ids %}
+            <span class="badge bg-success">Applied</span>
+            {% endif %}
+          </div>
+          <div class="mt-2 small">
+            <span class="badge bg-light text-dark">{{ job.location }}</span>
+            <span class="badge bg-light text-dark">{{ job.get_work_mode_display }}</span>
+            {% if job.visa_sponsorship %}<span class="badge bg-light text-dark">Visa Sponsor</span>{% endif %}
+          </div>
+          <div class="d-flex justify-content-between mt-2 small text-muted">
+            <span>
+              {% if job.salary_min and job.salary_max %}
+                ${{ job.salary_min|floatformat:0 }} - ${{ job.salary_max|floatformat:0 }}
+              {% elif job.salary_min %}
+                From ${{ job.salary_min|floatformat:0 }}
+              {% else %}
+                Salary undisclosed
+              {% endif %}
+            </span>
+            <span>{{ job.created_at|timesince }} ago</span>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="col-md-7">
+      {% if selected_job %}
+      <div class="card">
+        <div class="card-body">
+          <h2 class="h4 mb-1">{{ selected_job.title }}</h2>
+          <p class="text-muted mb-3">{{ selected_job.recruiter.company_name|default:selected_job.recruiter }}</p>
+          <div class="row mb-3 small">
+            <div class="col-6 col-md-3">
+              <strong class="d-block text-muted text-uppercase">Salary</strong>
+              {% if selected_job.salary_min and selected_job.salary_max %}
+                ${{ selected_job.salary_min|floatformat:0 }} - ${{ selected_job.salary_max|floatformat:0 }}
+              {% elif selected_job.salary_min %}
+                From ${{ selected_job.salary_min|floatformat:0 }}
+              {% else %}
+                Undisclosed
+              {% endif %}
+            </div>
+            <div class="col-6 col-md-3">
+              <strong class="d-block text-muted text-uppercase">Location</strong>
+              {{ selected_job.location }}
+            </div>
+            <div class="col-6 col-md-3">
+              <strong class="d-block text-muted text-uppercase">Work Mode</strong>
+              {{ selected_job.get_work_mode_display }}
+            </div>
+            <div class="col-6 col-md-3">
+              <strong class="d-block text-muted text-uppercase">Visa</strong>
+              {% if selected_job.visa_sponsorship %}Available{% else %}Not provided{% endif %}
+            </div>
+          </div>
+          {% if selected_job.required_skills %}
+          <p class="mb-1"><strong>Required Skills</strong></p>
+          <p>
+            {% for skill in selected_job.required_skills.splitlines %}
+              {% if skill %}<span class="badge bg-secondary me-1">{{ skill }}</span>{% endif %}
+            {% endfor %}
+          </p>
+          {% endif %}
+          <p class="mb-1"><strong>Job Description</strong></p>
+          <p style="white-space: pre-line;">{{ selected_job.description }}</p>
+          <hr>
+          {% if user.is_authenticated %}
+            {% if selected_job.id in user_applied_job_ids %}
+              <div class="alert alert-success mb-0">Applied successfully ✓</div>
+            {% else %}
+              <form method="POST" action="{% url 'apply_to_job' selected_job.id %}">
+                {% csrf_token %}
+                <label class="form-label" for="note">Optional note</label>
+                <textarea id="note" name="note" rows="2" class="form-control mb-3"
+                          placeholder="Add a note to your application..."></textarea>
+                <button type="submit" class="btn btn-primary w-100">Apply</button>
+              </form>
+              <form method="POST" action="{% url 'cart.add' selected_job.id %}" class="mt-2">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-primary w-100">Add Opportunity</button>
+                </form>
+            {% endif %}
+          {% else %}
+            <a href="{% url 'login' %}?next={{ request.path }}%3Fselected_job={{ selected_job.id }}"
+               class="btn btn-primary w-100">Log in to Apply</a>
+          {% endif %}
+        </div>
+      </div>
       {% endif %}
     </div>
   </div>
-  {% empty %}
-  <p>No open jobs right now.</p>
-  {% endfor %}
+  {% else %}
+  <div class="text-center py-5">
+    <p class="mb-1">No open jobs match that search.</p>
+    <a href=".">Reset search and filters</a>
+  </div>
+  {% endif %}
 </div>
 {% endblock content %}

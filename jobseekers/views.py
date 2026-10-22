@@ -8,6 +8,7 @@ from django.views.decorators.http import require_POST
 from .models import Profile, WorkExperience, Education, Skill, Application
 from .forms import ProfileForm, ExperienceForm, EducationForm, SkillForm, ApplicationForm, JobApplicationForm
 from recruiters.models import Job
+from django.db.models import Q
 
 from accounts.models import Recruiter
 # Create your views here.
@@ -256,6 +257,78 @@ def job_map(request):
                 'url': f"/jobseekers/jobs/{job.id}/"
             })
 
+    return render(request, 'jobseekers/map_filter.html', {'jobs': filtered_jobs, 'max_dist': max_dist, 'user_loc': "Price Gilbert Library"})
+
+def recommended_jobs(user, jobs):
+    keywords = set()
+    profile = Profile.objects.filter(user=user).first()
+    if profile:
+        for skill in profile.skills.all():
+            if skill.name:
+                keywords.add(skill.name.lower().strip())
+        for edu in profile.education.all():
+            if edu.field_of_study:
+                keywords.add(edu.field_of_study.lower().strip())
+    matched = []
+    for job in jobs:
+        text = (str(job.required_skills) +  str(job.description) + str(job.title)).lower()
+        if any(word in text for word in keywords):
+            matched.append(job)
+    return matched
+
+def job_board(request):
+    jobs = Job.objects.filter(status=Job.Status.APPROVED).select_related("recruiter")
+    search = request.GET.get("q", "").strip()
+    if search:
+        jobs = ( jobs.filter(title__icontains=search)| jobs.filter(required_skills__icontains=search)| jobs.filter(location__icontains=search)| jobs.filter(description__icontains=search) | jobs.filter(recruiter__user__username__icontains=search))
+    location = request.GET.get("location", "").strip()
+    if location:
+        jobs = jobs.filter(location__icontains=location)
+    work_modes = request.GET.getlist("work_mode")
+    if work_modes:
+        jobs = jobs.filter(work_mode__in=work_modes)
+    min_salary = request.GET.get("min_salary", "").strip()
+    if min_salary:
+        jobs = jobs.filter(salary_max__gte=min_salary)
+    max_salary = request.GET.get("max_salary", "").strip()
+    if max_salary:
+        jobs = jobs.filter(salary_min__lte=max_salary)
+    visa_sponsorship = request.GET.get("visa_sponsorship") == "true"
+    if visa_sponsorship:
+        jobs = jobs.filter(visa_sponsorship=True)
+    is_recommended = request.GET.get("recommended") == "true"
+    if is_recommended and request.user.is_authenticated:
+        matched = recommended_jobs(request.user, list(jobs))
+        jobs = jobs.filter(id__in=[job.id for job in matched])
+
+    jobs = jobs.order_by("-created_at")
+    selected_job = None
+    selected_id = request.GET.get("selected_job", "")
+    if selected_id.isdigit():
+        selected_job = jobs.filter(id=selected_id).first()
+    if selected_job is None:
+        selected_job = jobs.first()
+    user_applied_job_ids = set()
+    if request.user.is_authenticated:
+        user_applied_job_ids = set(
+            Application.objects.filter(user=request.user).values_list("job_id", flat=True)
+        )
+    params = request.GET.copy()
+    params.pop("selected_job", None)
+    return render(request, "jobseekers/jobs.html", {
+        "template_data": {"title": "Open Jobs"},
+        "jobs": jobs,
+        "selected_job": selected_job,
+        "user_applied_job_ids": user_applied_job_ids,
+        "base_query": params.urlencode(),
+        "query": search,
+        "location": location,
+        "work_modes": work_modes,
+        "min_salary": min_salary,
+        "max_salary": max_salary,
+        "visa_sponsorship": visa_sponsorship,
+        "is_recommended": is_recommended,
+    })
     return render(request, 'jobseekers/job_map.html', {
         'title': 'Job Map',
         'jobs': filtered_jobs,

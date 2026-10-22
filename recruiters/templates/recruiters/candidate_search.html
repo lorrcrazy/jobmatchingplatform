@@ -21,7 +21,27 @@
     <div class="col-md-2">
       <button type="submit" class="btn btn-primary w-100">Search</button>
     </div>
+    </form>
+
+  {% if searched %}
+  <form method="POST" action="{% url 'recruiters.saved_search' %}" class="row g-2 mb-4">
+  {% csrf_token %}
+  <input type="hidden" name="skill" value="{{ skill }}">
+  <input type="hidden" name="location" value="{{ location }}">
+  <input type="hidden" name="project" value="{{ project }}">
+
+  <div class="col-md-10">
+    <input type="text"
+           name="search_name"
+           placeholder="Name this search (e.g. Python Devs - Atlanta)"
+           required
+           class="form-control">
+    </div>
+    <div class="col-md-2">
+      <button type="submit" class="btn btn-primary w-100">Save Search</button>
+    </div>
   </form>
+  {% endif %}
 
   {% if not searched %}
     <p>Enter at least one field to search.</p>
