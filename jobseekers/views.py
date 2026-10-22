@@ -84,12 +84,12 @@ def apply_to_job(request, job_id):
     job = get_object_or_404(Job, id=job_id, status=Job.Status.APPROVED)
     if job.recruiter.user_id == request.user.id:
         messages.error(request, 'You cannot apply to your own job posting.')
-        return redirect('jobseekers_jobs')
+        return redirect('job_board')
 
     form = JobApplicationForm(request.POST)
     if not form.is_valid():
         messages.error(request, 'Keep the note to 1000 characters or fewer.')
-        return redirect('jobseekers_jobs')
+        return redirect('job_board')
 
     _, created = Application.objects.get_or_create(
         user=request.user,
@@ -104,7 +104,7 @@ def apply_to_job(request, job_id):
         messages.success(request, f'You applied to {job.title}.')
     else:
         messages.info(request, f'You already applied to {job.title}.')
-    return redirect('jobseekers_jobs')
+    return redirect('job_board')
 
 @login_required
 def edit_profile(request):
